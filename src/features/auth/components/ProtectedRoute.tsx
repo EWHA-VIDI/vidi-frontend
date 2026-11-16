@@ -12,6 +12,9 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   const location = useLocation()
   const accessToken = useAuthStore((state) => state.accessToken)
   const role = useAuthStore((state) => state.role)
+  const isInitialized = useAuthStore((state) => state.isInitialized)
+
+  if (!isInitialized) return null
 
   if (!accessToken || !role) {
     return (
