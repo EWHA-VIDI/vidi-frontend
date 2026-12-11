@@ -9,7 +9,8 @@ type RefreshResponse = {
   role: UserRole
 }
 
-export const REFRESH_PATH = '/auth/refresh'
+export const AUTH_PATH_PREFIX = '/auth/'
+export const REFRESH_PATH = `${AUTH_PATH_PREFIX}refresh`
 
 // refresh 요청은 apiClient의 인터셉터(토큰 첨부, 401 처리)를 거치지 않도록 따로 보냄
 // refresh token은 HttpOnly 쿠키라 브라우저가 자동으로 붙임 (FE와 API가 같은 도메인)

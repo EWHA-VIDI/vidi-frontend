@@ -102,3 +102,15 @@ it('다시 보낸 요청도 401이면 refresh를 반복하지 않는다', async 
   await expect(createClient().get('/me')).rejects.toMatchObject({ response: { status: 401 } })
   expect(refresh.count).toBe(1)
 })
+
+it('로그인 등 /auth 경로의 401은 refresh를 보내지 않고 세션도 지우지 않는다', async () => {
+  useAuthStore.getState().setSession('access-token', 'ADMIN')
+  server.use(http.post('*/api/auth/login', () => new HttpResponse(null, { status: 401 })))
+  const refresh = refreshApi(() => HttpResponse.json({ accessToken: 'new-token', role: 'ADMIN' }))
+
+  await expect(createClient().post('/auth/login')).rejects.toMatchObject({
+    response: { status: 401 },
+  })
+  expect(refresh.count).toBe(0)
+  expect(useAuthStore.getState()).toMatchObject({ accessToken: 'access-token', role: 'ADMIN' })
+})

@@ -1,7 +1,7 @@
 import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios'
 import { isAxiosError } from 'axios'
 
-import { refreshAccessToken } from '@/api/authSession'
+import { AUTH_PATH_PREFIX, refreshAccessToken } from '@/api/authSession'
 import { useAuthStore } from '@/stores/authStore'
 
 type RetriableRequestConfig = InternalAxiosRequestConfig & { authRetried?: boolean }
@@ -17,12 +17,14 @@ export function setupAuthInterceptors(instance: AxiosInstance) {
 
   // 401이면 refresh 후 원래 요청을 한 번만 다시 보냄
   // refresh가 실패하면 refreshAccessToken이 세션을 지우고, ProtectedRoute가 로그인 화면으로 보냄
+  // 로그인 실패가 refresh를 부르거나 기존 세션을 지우지 않도록 /auth 경로의 401은 제외함
   instance.interceptors.response.use(undefined, async (error: unknown) => {
     if (!isAxiosError(error) || error.response?.status !== 401 || !error.config) {
       return Promise.reject(error)
     }
 
     const config: RetriableRequestConfig = error.config
+    if (config.url?.startsWith(AUTH_PATH_PREFIX)) return Promise.reject(error)
     if (config.authRetried) return Promise.reject(error)
     config.authRetried = true
 
