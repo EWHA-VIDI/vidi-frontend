@@ -14,6 +14,7 @@ export function getLoginRedirectPath(state: unknown): string {
   return `${url.pathname}${url.search}${url.hash}`
 }
 
+// TODO(VIDI-88): 로그인 성공 후 이 경로로 navigate 하도록 LoginPage에 연결
 export function useLoginRedirectPath() {
   return getLoginRedirectPath(useLocation().state)
 }
