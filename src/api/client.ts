@@ -17,7 +17,7 @@ export const apiClient = axios.create({
 })
 
 // TODO(VIDI-25): 요청 인터셉터에서 accessToken 첨부, 응답 인터셉터에서 401 refresh 후 재시도
-// TODO(VIDI-35): 응답 인터셉터에 네트워크 오류·5xx 전역 토스트 연결
+// TODO: 응답 인터셉터에 네트워크 오류·5xx 전역 토스트 연결
 
 export function toApiRequestError(error: unknown): ApiRequestError {
   if (error instanceof ApiRequestError) return error
