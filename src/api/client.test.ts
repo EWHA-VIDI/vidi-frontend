@@ -1,6 +1,7 @@
+import { AxiosError } from 'axios'
 import { http, HttpResponse } from 'msw'
 
-import { apiClient } from '@/api/client'
+import { apiClient, toApiRequestError } from '@/api/client'
 import { ApiRequestError, getApiError } from '@/lib/apiError'
 import { server } from '@/test/mocks/server'
 
@@ -53,4 +54,10 @@ it('네트워크 오류는 status 없이 연결 실패 문구로 바꾼다', asy
 
   expect(error).toBeInstanceOf(ApiRequestError)
   expect(error).toMatchObject({ status: undefined, message: expect.stringContaining('연결') })
+})
+
+it('타임아웃은 status 없이 isTimeout으로 표시한다', () => {
+  const error = toApiRequestError(new AxiosError('timeout', AxiosError.ECONNABORTED))
+
+  expect(error).toMatchObject({ status: undefined, isTimeout: true })
 })
