@@ -18,3 +18,12 @@ it('외부 주소나 로그인 화면으로는 보내지 않는다', () => {
   expect(getLoginRedirectPath({ from: '/login' })).toBe('/')
   expect(getLoginRedirectPath({ from: '/login?next=/admin' })).toBe('/')
 })
+
+it('브라우저가 외부 주소로 해석하는 우회 입력도 막는다', () => {
+  expect(getLoginRedirectPath({ from: '/\\evil.com' })).toBe('/')
+  expect(getLoginRedirectPath({ from: '/\t/evil.com' })).toBe('/')
+})
+
+it('해시가 붙은 로그인 화면으로도 보내지 않는다', () => {
+  expect(getLoginRedirectPath({ from: '/login#top' })).toBe('/')
+})

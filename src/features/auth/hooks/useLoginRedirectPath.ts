@@ -4,14 +4,14 @@ import { ROUTES } from '@/constants/routes'
 
 export function getLoginRedirectPath(state: unknown): string {
   const from = typeof state === 'object' && state !== null && 'from' in state ? state.from : null
+  if (typeof from !== 'string' || !from.startsWith('/')) return ROUTES.home
 
-  // 외부 주소(//evil.com)로 보내는 open redirect를 막기 위해 앱 내부 경로만 허용
-  if (typeof from !== 'string' || !from.startsWith('/') || from.startsWith('//')) {
-    return ROUTES.home
-  }
-  if (from === ROUTES.login || from.startsWith(`${ROUTES.login}?`)) return ROUTES.home
+  // 브라우저는 //evil.com, /\evil.com을 외부 주소로 해석하므로 실제로 해석한 origin으로 open redirect를 막음
+  const url = new URL(from, window.location.origin)
+  if (url.origin !== window.location.origin) return ROUTES.home
+  if (url.pathname === ROUTES.login) return ROUTES.home
 
-  return from
+  return `${url.pathname}${url.search}${url.hash}`
 }
 
 export function useLoginRedirectPath() {
