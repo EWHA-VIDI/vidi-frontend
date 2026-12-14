@@ -39,5 +39,5 @@ export function toApiRequestError(error: unknown): ApiRequestError {
 }
 
 apiClient.interceptors.response.use(undefined, (error: unknown) =>
-  Promise.reject(toApiRequestError(error)),
+  Promise.reject(axios.isCancel(error) ? error : toApiRequestError(error)),
 )

@@ -1,4 +1,5 @@
-import { http, HttpResponse } from 'msw'
+import axios from 'axios'
+import { delay, http, HttpResponse } from 'msw'
 
 import { apiClient } from '@/api/client'
 import { ApiRequestError, getApiError } from '@/lib/apiError'
@@ -53,4 +54,21 @@ it('네트워크 오류는 status 없이 연결 실패 문구로 바꾼다', asy
 
   expect(error).toBeInstanceOf(ApiRequestError)
   expect(error).toMatchObject({ status: undefined, message: expect.stringContaining('연결') })
+})
+
+it('취소된 요청은 변환하지 않고 원래 취소 에러를 그대로 던진다', async () => {
+  server.use(
+    http.get('*/api/members/1', async () => {
+      await delay('infinite')
+      return HttpResponse.json({ id: 1 })
+    }),
+  )
+  const controller = new AbortController()
+
+  const request = catchError(apiClient.get('/members/1', { signal: controller.signal }))
+  controller.abort()
+  const error = await request
+
+  expect(axios.isCancel(error)).toBe(true)
+  expect(error).not.toBeInstanceOf(ApiRequestError)
 })
