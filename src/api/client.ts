@@ -13,7 +13,6 @@ export const apiClient = axios.create({
   timeout: DEFAULT_TIMEOUT_MS,
   headers: {
     Accept: 'application/json',
-    'Content-Type': 'application/json',
   },
 })
 
