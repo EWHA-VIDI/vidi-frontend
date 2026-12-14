@@ -31,14 +31,21 @@ export function refreshAccessToken(): Promise<string | null> {
 }
 
 async function requestRefresh() {
-  const { setSession, clearSession } = useAuthStore.getState()
+  // refresh 응답을 기다리는 동안 로그아웃되면 늦게 온 응답으로 세션을 되살리지 않음
+  let loggedOut = false
+  const unsubscribe = useAuthStore.subscribe((state) => {
+    if (state.accessToken === null) loggedOut = true
+  })
 
   try {
     const { data } = await refreshClient.post<RefreshResponse>(REFRESH_PATH)
-    setSession(data.accessToken, data.role)
+    unsubscribe()
+    if (loggedOut) return null
+    useAuthStore.getState().setSession(data.accessToken, data.role)
     return data.accessToken
   } catch {
-    clearSession()
+    unsubscribe()
+    useAuthStore.getState().clearSession()
     return null
   }
 }

@@ -53,3 +53,22 @@ it('세션 복구가 실패해도 복구 완료 상태가 된다', async () => {
 
   expect(useAuthStore.getState()).toMatchObject({ accessToken: null, isInitialized: true })
 })
+
+it('refresh 응답 전에 로그아웃하면 늦게 온 응답으로 세션을 되살리지 않는다', async () => {
+  useAuthStore.getState().setSession('old-token', 'ADMIN')
+  let respond: () => void = () => {}
+  const responded = new Promise<void>((resolve) => (respond = resolve))
+  server.use(
+    http.post('*/api/auth/refresh', async () => {
+      await responded
+      return HttpResponse.json({ accessToken: 'new-token', role: 'ADMIN' })
+    }),
+  )
+
+  const refreshing = refreshAccessToken()
+  useAuthStore.getState().clearSession()
+  respond()
+
+  await expect(refreshing).resolves.toBeNull()
+  expect(useAuthStore.getState()).toMatchObject({ accessToken: null, role: null })
+})
