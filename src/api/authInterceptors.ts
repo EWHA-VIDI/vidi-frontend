@@ -28,6 +28,13 @@ export function setupAuthInterceptors(instance: AxiosInstance) {
     if (config.authRetried) return Promise.reject(error)
     config.authRetried = true
 
+    // 이전 토큰으로 보낸 요청의 401이 refresh가 끝난 뒤 늦게 도착하면 refresh 없이 새 토큰으로 다시 보냄
+    const { accessToken: currentToken } = useAuthStore.getState()
+    const sentAuthorization = config.headers.get('Authorization')
+    if (currentToken && sentAuthorization !== `Bearer ${currentToken}`) {
+      return instance.request(config)
+    }
+
     const accessToken = await refreshAccessToken()
     if (!accessToken) return Promise.reject(error)
 

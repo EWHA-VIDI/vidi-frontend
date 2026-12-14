@@ -114,3 +114,28 @@ it('로그인 등 /auth 경로의 401은 refresh를 보내지 않고 세션도 �
   expect(refresh.count).toBe(0)
   expect(useAuthStore.getState()).toMatchObject({ accessToken: 'access-token', role: 'ADMIN' })
 })
+
+it('refresh가 끝난 뒤 늦게 도착한 401은 refresh 없이 새 토큰으로 다시 보낸다', async () => {
+  useAuthStore.getState().setSession('expired-token', 'ADMIN')
+  protectedApi()
+  let releaseSlow: () => void = () => {}
+  const slowReleased = new Promise<void>((resolve) => (releaseSlow = resolve))
+  server.use(
+    http.get('*/api/slow', async ({ request }) => {
+      if (request.headers.get('Authorization') === 'Bearer new-token') {
+        return HttpResponse.json({ ok: true })
+      }
+      await slowReleased
+      return new HttpResponse(null, { status: 401 })
+    }),
+  )
+  const refresh = refreshApi(() => HttpResponse.json({ accessToken: 'new-token', role: 'ADMIN' }))
+  const client = createClient()
+
+  const slow = client.get('/slow')
+  await expect(client.get('/me')).resolves.toMatchObject({ data: { ok: true } })
+  releaseSlow()
+
+  await expect(slow).resolves.toMatchObject({ data: { ok: true } })
+  expect(refresh.count).toBe(1)
+})
