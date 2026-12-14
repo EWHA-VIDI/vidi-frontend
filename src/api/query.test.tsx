@@ -13,7 +13,8 @@ type Member = { id: number; name: string }
 function useMemberQuery(id: number) {
   return useQuery<Member, ErrorType<unknown>>({
     queryKey: [`/api/members/${id}`],
-    queryFn: ({ signal }) => apiMutator<Member>({ url: `/members/${id}`, method: 'GET', signal }),
+    queryFn: ({ signal }) =>
+      apiMutator<Member>({ url: `/api/members/${id}`, method: 'GET', signal }),
   })
 }
 
