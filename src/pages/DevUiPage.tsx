@@ -1,3 +1,10 @@
+import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
+import { Field } from '@/components/ui/Field'
+import { Input } from '@/components/ui/Input'
+import { Select } from '@/components/ui/Select'
+import { Textarea } from '@/components/ui/Textarea'
+
 const COLOR_GROUPS = [
   { title: '배경', tokens: ['canvas', 'surface', 'subtle'] },
   {
@@ -71,6 +78,55 @@ export function DevUiPage() {
           </ul>
         </section>
       ))}
+
+      <section className="flex flex-col gap-4">
+        <h2 className="text-heading font-bold">버튼·배지</h2>
+        <div className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-6">
+          <div className="flex flex-wrap gap-2">
+            <Button>전달</Button>
+            <Button variant="secondary">취소</Button>
+            <Button variant="ink">저장</Button>
+            <Button variant="danger">제외</Button>
+            <Button disabled>비활성</Button>
+            <Button size="sm" variant="secondary">
+              작은 버튼
+            </Button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Badge tone="primary">검토 중</Badge>
+            <Badge tone="high">높음</Badge>
+            <Badge tone="mid">중간</Badge>
+            <Badge tone="low">낮음</Badge>
+            <Badge>보류</Badge>
+          </div>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="text-heading font-bold">입력</h2>
+        <div className="grid max-w-xl gap-5 rounded-xl border border-line bg-surface p-6">
+          <Field id="dev-login-id" label="아이디" required>
+            <Input id="dev-login-id" placeholder="아이디를 입력하십시오." />
+          </Field>
+          <Field id="dev-org" label="소속 기관" error="소속 기관을 입력해 주세요." required>
+            <Input id="dev-org" aria-invalid aria-describedby="dev-org-error" />
+          </Field>
+          <Field id="dev-result" label="판단 결과" description="조사 결과에 저장됩니다.">
+            <Select
+              id="dev-result"
+              placeholder="선택"
+              options={[
+                { value: 'SUSPECTED', label: '광고 의심' },
+                { value: 'NOT_AD', label: '광고 아님' },
+                { value: 'HOLD', label: '보류' },
+              ]}
+            />
+          </Field>
+          <Field id="dev-reason" label="판단 근거">
+            <Textarea id="dev-reason" placeholder="판단 근거를 입력하십시오." />
+          </Field>
+        </div>
+      </section>
 
       <section className="flex flex-col gap-4">
         <h2 className="text-heading font-bold">글자</h2>
