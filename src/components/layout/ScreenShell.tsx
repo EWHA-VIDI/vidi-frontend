@@ -14,7 +14,7 @@ export function ScreenShell({ eyebrow, title, description, children }: ScreenShe
     <main className="min-h-screen bg-scaffold">
       <header className="mx-auto flex h-20 max-w-6xl items-center justify-between border-b border-line px-6 text-xs tracking-wider text-ink-500 uppercase">
         <Link
-          className="font-serif text-3xl font-bold tracking-tight text-ink-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-600"
+          className="font-serif text-3xl font-bold tracking-tight text-ink-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-600"
           to={ROUTES.home}
         >
           VIDI
