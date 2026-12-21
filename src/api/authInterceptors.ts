@@ -1,7 +1,7 @@
 import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios'
 import { isAxiosError } from 'axios'
 
-import { AUTH_PATH_PREFIX, refreshAccessToken } from '@/api/authSession'
+import { AUTH_PATH_PATTERN, refreshAccessToken } from '@/api/authSession'
 import { useAuthStore } from '@/stores/authStore'
 
 type RetriableRequestConfig = InternalAxiosRequestConfig & { authRetried?: boolean }
@@ -24,7 +24,7 @@ export function setupAuthInterceptors(instance: AxiosInstance) {
     }
 
     const config: RetriableRequestConfig = error.config
-    if (config.url?.startsWith(AUTH_PATH_PREFIX)) return Promise.reject(error)
+    if (config.url && AUTH_PATH_PATTERN.test(config.url)) return Promise.reject(error)
     if (config.authRetried) return Promise.reject(error)
     config.authRetried = true
 

@@ -9,7 +9,9 @@ type RefreshResponse = {
   role: UserRole
 }
 
-export const AUTH_PATH_PREFIX = '/auth/'
+const AUTH_PATH_PREFIX = '/auth/'
+// baseURL에 /api가 있으면 /auth/, 없으면 /api/auth/로 시작함
+export const AUTH_PATH_PATTERN = /^(\/api)?\/auth\//
 export const REFRESH_PATH = `${AUTH_PATH_PREFIX}refresh`
 
 // refresh 요청은 apiClient의 인터셉터(토큰 첨부, 401 처리)를 거치지 않도록 따로 보냄
