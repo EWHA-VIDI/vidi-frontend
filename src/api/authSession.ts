@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 import { useAuthStore } from '@/stores/authStore'
+import type { ApiResponse } from '@/types/api'
 import type { UserRole } from '@/types/auth'
 
 // TODO(VIDI-26): BE 로그인·refresh API가 나오면 orval 생성 타입으로 교체
@@ -40,11 +41,14 @@ async function requestRefresh() {
   })
 
   try {
-    const { data } = await refreshClient.post<RefreshResponse>(REFRESH_PATH)
+    const { data: body } = await refreshClient.post<ApiResponse<RefreshResponse>>(REFRESH_PATH)
     unsubscribe()
     if (loggedOut) return null
-    useAuthStore.getState().setSession(data.accessToken, data.role)
-    return data.accessToken
+    const { accessToken, role } = body.data
+    // 200이어도 토큰이 없으면 refresh 실패로 처리함
+    if (!accessToken) throw new Error('refresh 응답에 access token이 없습니다.')
+    useAuthStore.getState().setSession(accessToken, role)
+    return accessToken
   } catch {
     unsubscribe()
     useAuthStore.getState().clearSession()

@@ -11,7 +11,10 @@ afterEach(() => useAuthStore.setState(initialState, true))
 it('refresh에 성공하면 새 access token으로 세션을 저장한다', async () => {
   server.use(
     http.post('*/api/auth/refresh', () =>
-      HttpResponse.json({ accessToken: 'new-token', role: 'INVESTIGATOR' }),
+      HttpResponse.json({
+        success: true,
+        data: { accessToken: 'new-token', role: 'INVESTIGATOR' },
+      }),
     ),
   )
 
@@ -31,12 +34,20 @@ it('refresh에 실패하면 세션을 지우고 null을 돌려준다', async () 
   expect(useAuthStore.getState()).toMatchObject({ accessToken: null, isInitialized: true })
 })
 
+it('refresh 응답에 access token이 없으면 세션을 지우고 null을 돌려준다', async () => {
+  useAuthStore.getState().setSession('old-token', 'ADMIN')
+  server.use(http.post('*/api/auth/refresh', () => HttpResponse.json({ success: true, data: {} })))
+
+  await expect(refreshAccessToken()).resolves.toBeNull()
+  expect(useAuthStore.getState()).toMatchObject({ accessToken: null, role: null })
+})
+
 it('동시에 호출해도 refresh 요청은 한 번만 보낸다', async () => {
   let requestCount = 0
   server.use(
     http.post('*/api/auth/refresh', () => {
       requestCount += 1
-      return HttpResponse.json({ accessToken: 'new-token', role: 'ADMIN' })
+      return HttpResponse.json({ success: true, data: { accessToken: 'new-token', role: 'ADMIN' } })
     }),
   )
 
@@ -61,7 +72,7 @@ it('refresh 응답 전에 로그아웃하면 늦게 온 응답으로 세션을 �
   server.use(
     http.post('*/api/auth/refresh', async () => {
       await responded
-      return HttpResponse.json({ accessToken: 'new-token', role: 'ADMIN' })
+      return HttpResponse.json({ success: true, data: { accessToken: 'new-token', role: 'ADMIN' } })
     }),
   )
 
