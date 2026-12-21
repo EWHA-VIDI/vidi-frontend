@@ -1,5 +1,5 @@
-import { AxiosError } from 'axios'
-import { http, HttpResponse } from 'msw'
+import axios, { AxiosError } from 'axios'
+import { delay, http, HttpResponse } from 'msw'
 
 import { apiClient, toApiRequestError } from '@/api/client'
 import { ApiRequestError, getApiError } from '@/lib/apiError'
@@ -60,4 +60,21 @@ it('타임아웃은 status 없이 isTimeout으로 표시한다', () => {
   const error = toApiRequestError(new AxiosError('timeout', AxiosError.ECONNABORTED))
 
   expect(error).toMatchObject({ status: undefined, isTimeout: true })
+})
+
+it('취소된 요청은 변환하지 않고 원래 취소 에러를 그대로 던진다', async () => {
+  server.use(
+    http.get('*/api/members/1', async () => {
+      await delay('infinite')
+      return HttpResponse.json({ id: 1 })
+    }),
+  )
+  const controller = new AbortController()
+
+  const request = catchError(apiClient.get('/api/members/1', { signal: controller.signal }))
+  controller.abort()
+  const error = await request
+
+  expect(axios.isCancel(error)).toBe(true)
+  expect(error).not.toBeInstanceOf(ApiRequestError)
 })

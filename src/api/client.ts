@@ -13,11 +13,11 @@ export const apiClient = axios.create({
   timeout: DEFAULT_TIMEOUT_MS,
   headers: {
     Accept: 'application/json',
-    'Content-Type': 'application/json',
   },
 })
 
 // TODO(VIDI-25): 요청 인터셉터에서 accessToken 첨부, 응답 인터셉터에서 401 refresh 후 재시도
+// TODO: 응답 인터셉터에 네트워크 오류·5xx 전역 토스트 연결
 
 export function toApiRequestError(error: unknown): ApiRequestError {
   if (error instanceof ApiRequestError) return error
@@ -39,5 +39,5 @@ export function toApiRequestError(error: unknown): ApiRequestError {
 }
 
 apiClient.interceptors.response.use(undefined, (error: unknown) =>
-  Promise.reject(toApiRequestError(error)),
+  Promise.reject(axios.isCancel(error) ? error : toApiRequestError(error)),
 )
