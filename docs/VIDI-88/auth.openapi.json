@@ -1,0 +1,66 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "VIDI-87 authentication draft", "version": "0.1" },
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "operationId": "login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "세션 발급",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SessionResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "operationId": "refresh",
+        "responses": {
+          "200": {
+            "description": "세션 갱신",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SessionResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": { "operationId": "logout", "responses": { "204": { "description": "세션 폐기" } } }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": ["loginId", "password"],
+        "properties": { "loginId": { "type": "string" }, "password": { "type": "string" } }
+      },
+      "SessionResponse": {
+        "type": "object",
+        "required": ["success", "data"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": { "$ref": "#/components/schemas/AuthSession" }
+        }
+      },
+      "AuthSession": {
+        "type": "object",
+        "required": ["accessToken", "role"],
+        "properties": {
+          "accessToken": { "type": "string" },
+          "role": { "type": "string", "enum": ["ADMIN", "INVESTIGATOR"] }
+        }
+      }
+    }
+  }
+}

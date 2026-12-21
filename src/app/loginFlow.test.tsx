@@ -1,0 +1,63 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+
+import { restoreSession } from '@/api/authSession'
+import { routes } from '@/app/router'
+import { useAuthStore } from '@/stores/authStore'
+import { server } from '@/test/mocks/server'
+
+function submit() {
+  useAuthStore.getState().clearSession()
+  const router = createMemoryRouter(routes, { initialEntries: ['/login'] })
+  render(<RouterProvider router={router} />)
+  fireEvent.change(screen.getByLabelText('아이디'), { target: { value: 'demo' } })
+  fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'sample' } })
+  fireEvent.click(screen.getByRole('button', { name: '로그인' }))
+  return router
+}
+
+afterEach(() => useAuthStore.getState().clearSession())
+
+it('로그인 실패 메시지를 표시하고 갱신하지 않는다', async () => {
+  const refresh = vi.fn()
+  server.use(
+    http.post('*/api/auth/login', () =>
+      HttpResponse.json({ message: '아이디를 확인해 주세요.' }, { status: 401 }),
+    ),
+    http.post('*/api/auth/refresh', () => {
+      refresh()
+      return new HttpResponse(null, { status: 401 })
+    }),
+  )
+  submit()
+  expect(await screen.findByRole('alert')).toHaveTextContent('아이디를 확인해 주세요.')
+  expect(refresh).not.toHaveBeenCalled()
+})
+
+it('로그인 후 메모리를 초기화해도 세션을 복구하고 로그아웃한다', async () => {
+  const response = (accessToken: string) =>
+    HttpResponse.json({ success: true, data: { accessToken, role: 'ADMIN' } })
+  const end = vi.fn()
+  server.use(
+    http.post('*/api/auth/login', async ({ request }) => {
+      expect(await request.json()).toEqual({ loginId: 'demo', password: 'sample' })
+      return response('first')
+    }),
+    http.post('*/api/auth/refresh', () => response('second')),
+    http.post('*/api/auth/logout', () => {
+      end()
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  const router = submit()
+  await screen.findByRole('button', { name: '로그아웃' })
+  expect(useAuthStore.getState().accessToken).toBe('first')
+  useAuthStore.setState({ accessToken: null, role: null, isInitialized: false })
+  await restoreSession()
+  expect(useAuthStore.getState().accessToken).toBe('second')
+  fireEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
+  await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+  expect(end).toHaveBeenCalledOnce()
+  expect(useAuthStore.getState().accessToken).toBeNull()
+})
