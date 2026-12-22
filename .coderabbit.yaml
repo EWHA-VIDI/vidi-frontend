@@ -56,4 +56,4 @@ knowledge_base:
       - files: 'docs/rules/02-typescript.md, docs/rules/1*.md, docs/rules/2*.md'
         applyTo: 'src/**/*.{ts,tsx}, docs/rules/**'
       - files: 'docs/rules/01-lint-format.md'
-        applyTo: 'src/**/*.{ts,tsx}, .env.example, *.config.{ts,js}, config/**, docs/rules/**'
+        applyTo: 'src/**/*.{ts,tsx}, .env.example, *.config.{ts,js}, config/**, package.json, tsconfig*.json, .husky/*, .github/workflows/*.yml, docs/rules/**'
