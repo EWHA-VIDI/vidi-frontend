@@ -17,9 +17,21 @@ export function FormInput<T extends FieldValues>({
   label,
   description,
   required,
+  disabled,
+  onChange,
+  onBlur,
+  'aria-describedby': describedBy,
   ...props
 }: FormInputProps<T>) {
-  const { id, error, controlProps } = useFormField<T>({ name, description, required })
+  const { id, error, controlProps } = useFormField<T>({
+    name,
+    description,
+    required,
+    disabled,
+    onChange,
+    onBlur,
+    'aria-describedby': describedBy,
+  })
 
   return (
     <Field id={id} label={label} description={description} error={error} required={required}>

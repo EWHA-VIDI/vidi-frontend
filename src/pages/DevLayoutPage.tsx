@@ -15,7 +15,7 @@ export function DevLayoutPage() {
             {
               title: '1차 검토',
               items: [
-                { to: ROUTES.devLayout, label: '탐지 후보', icon: Search, count: 24 },
+                { to: ROUTES.devLayout, label: '탐지 후보', icon: Search, count: 24, end: true },
                 { to: `${ROUTES.devLayout}/history`, label: '검토 이력', icon: History },
                 { to: `${ROUTES.devLayout}/feedback`, label: '피드백', icon: MessageSquare },
               ],

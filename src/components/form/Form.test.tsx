@@ -85,4 +85,56 @@ describe('Form 공통 컴포넌트', () => {
       expect.anything(),
     )
   })
+
+  it('호출자가 넘긴 onChange·onBlur·aria-describedby를 함께 적용한다', async () => {
+    const onChange = vi.fn()
+    const onBlur = vi.fn()
+    type Values = { loginId: string }
+    function LoginIdForm() {
+      const form = useForm<Values>({ defaultValues: { loginId: '' } })
+      return (
+        <Form form={form} onSubmit={vi.fn()}>
+          <p id="dup-hint">중복 확인이 필요합니다.</p>
+          <FormInput<Values>
+            name="loginId"
+            label="아이디"
+            description="영문 소문자"
+            onChange={onChange}
+            onBlur={onBlur}
+            aria-describedby="dup-hint"
+          />
+        </Form>
+      )
+    }
+    render(<LoginIdForm />)
+    const input = screen.getByLabelText('아이디')
+
+    await userEvent.type(input, 'a')
+    await userEvent.tab()
+
+    expect(onChange).toHaveBeenCalled()
+    expect(onBlur).toHaveBeenCalled()
+    expect(input).toHaveAccessibleDescription('중복 확인이 필요합니다. 영문 소문자')
+  })
+
+  it('disabled인 칸은 입력을 막고 제출 값에서 뺀다', async () => {
+    const onSubmit = vi.fn()
+    type Values = { name: string; memo?: string }
+    function DisabledForm() {
+      const form = useForm<Values>({ defaultValues: { name: '서지안', memo: '잠긴 값' } })
+      return (
+        <Form form={form} onSubmit={onSubmit}>
+          <FormInput<Values> name="name" label="이름" />
+          <FormTextarea<Values> name="memo" label="메모" disabled />
+          <Button type="submit">저장</Button>
+        </Form>
+      )
+    }
+    render(<DisabledForm />)
+
+    expect(screen.getByLabelText('메모')).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: '저장' }))
+
+    expect(onSubmit).toHaveBeenCalledWith({ name: '서지안', memo: undefined }, expect.anything())
+  })
 })

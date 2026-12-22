@@ -10,6 +10,8 @@ export type SidebarItem = {
   label: string
   icon: LucideIcon
   count?: number
+  /** true면 하위 경로에서는 활성화하지 않는다. 다른 메뉴의 상위 경로인 메뉴에 쓴다 */
+  end?: boolean
 }
 
 export type SidebarSection = {
@@ -43,6 +45,7 @@ export function Sidebar({ sections, userName, userCaption, onLogout }: SidebarPr
               <NavLink
                 key={item.to}
                 to={item.to}
+                end={item.end}
                 className={({ isActive }) =>
                   cn(
                     'flex h-10 items-center gap-2.5 rounded-[10px] px-3 text-body font-medium text-ink-700 transition-colors',
