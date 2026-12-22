@@ -14,9 +14,9 @@ reviews:
     enabled: true
     drafts: false
     base_branches:
-      - develop
-      - main
-      - 'release/.*'
+      - '^develop$'
+      - '^main$'
+      - '^release/.*$'
   path_filters:
     - '!dist/**'
     - '!coverage/**'
@@ -53,4 +53,7 @@ knowledge_base:
     filePatterns:
       - 'AGENTS.md'
       - 'docs/git-convention.md'
-      - 'docs/rules/**/*.md'
+      - files: 'docs/rules/02-typescript.md, docs/rules/1*.md, docs/rules/2*.md'
+        applyTo: 'src/**/*.{ts,tsx}, docs/rules/**'
+      - files: 'docs/rules/01-lint-format.md'
+        applyTo: 'src/**/*.{ts,tsx}, .env.example, *.config.{ts,js}, config/**, docs/rules/**'
