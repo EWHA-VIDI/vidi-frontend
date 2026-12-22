@@ -1,6 +1,6 @@
 {
   "openapi": "3.0.3",
-  "info": { "title": "VIDI-87 authentication draft", "version": "0.1" },
+  "info": { "title": "VIDI authentication contract", "version": "0.1" },
   "paths": {
     "/api/auth/login": {
       "post": {

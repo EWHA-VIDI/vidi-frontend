@@ -1,6 +1,7 @@
 import axios from 'axios'
+import { z } from 'zod'
 
-import type { LoginRequest, SessionResponse } from '@/api/generated/model'
+import { AuthSessionRole, type LoginRequest, type SessionResponse } from '@/api/generated/model'
 import { queryClient } from '@/api/queryClient'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -14,6 +15,19 @@ const authClient = axios.create({
   timeout: 10_000,
 })
 
+const sessionSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    accessToken: z.string().trim().min(1),
+    role: z.enum(AuthSessionRole),
+  }),
+})
+
+function clearSession() {
+  queryClient.clear()
+  useAuthStore.getState().clearSession()
+}
+
 let refreshPromise: Promise<string | null> | null = null
 
 // refresh 요청을 보내 새 access token으로 세션을 갱신함. 실패하면 세션을 지우고 null을 돌려줌
@@ -26,21 +40,15 @@ export function refreshAccessToken(): Promise<string | null> {
 }
 
 async function requestRefresh() {
-  // refresh 응답을 기다리는 동안 로그아웃되면 늦게 온 응답으로 세션을 되살리지 않음
-  let loggedOut = false
-  const unsubscribe = useAuthStore.subscribe(() => {
-    loggedOut = true
-  })
-
+  // 요청 중 로그인 또는 로그아웃한 경우 이전 세션의 응답을 무시한다.
+  const session = useAuthStore.getState()
   try {
-    const data = await requestSession(REFRESH_PATH)
-    unsubscribe()
-    if (loggedOut) return null
-    useAuthStore.getState().setSession(data.accessToken, data.role)
-    return data.accessToken
+    const { accessToken, role } = await requestSession(REFRESH_PATH)
+    if (useAuthStore.getState() !== session) return null
+    session.setSession(accessToken, role)
+    return accessToken
   } catch {
-    unsubscribe()
-    if (!loggedOut) useAuthStore.getState().clearSession()
+    if (useAuthStore.getState() === session) clearSession()
     return null
   }
 }
@@ -52,13 +60,7 @@ export async function restoreSession() {
 
 async function requestSession(path: string, body?: LoginRequest) {
   const { data } = await authClient.post<SessionResponse>(path, body)
-  if (
-    !data.success ||
-    !data.data?.accessToken ||
-    !['ADMIN', 'INVESTIGATOR'].includes(data.data.role)
-  )
-    throw new Error('세션 응답을 확인해 주세요.')
-  return data.data
+  return sessionSchema.parse(data).data
 }
 
 export async function login(body: LoginRequest) {
@@ -71,6 +73,5 @@ export async function login(body: LoginRequest) {
 export async function logout() {
   await refreshPromise
   await authClient.post('/auth/logout')
-  useAuthStore.getState().clearSession()
-  queryClient.clear()
+  clearSession()
 }

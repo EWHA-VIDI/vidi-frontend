@@ -1,11 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { isAxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { login } from '@/api/authSession'
 import { ROUTES } from '@/constants/routes'
-import { useLoginRedirectPath } from '@/features/auth/hooks/useLoginRedirectPath'
+import { getLoginErrorMessage } from '@/features/auth/api/loginError'
+import {
+  getRoleDestination,
+  useLoginRedirectPath,
+} from '@/features/auth/hooks/useLoginRedirectPath'
 import { type LoginFormValues, loginSchema } from '@/features/auth/schemas/loginSchema'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -19,25 +22,16 @@ export function LoginPage() {
     setError,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) })
-  async function submit(values: LoginFormValues) {
+
+  async function submit({ username, password }: LoginFormValues) {
     try {
-      const role = await login({ loginId: values.username, password: values.password })
-      const home = role === 'ADMIN' ? ROUTES.admin : ROUTES.investigator
-      const path = from.split(/[?#]/)[0]
-      await navigate(path === home || path?.startsWith(home + '/') ? from : home, { replace: true })
+      const role = await login({ loginId: username, password })
+      await navigate(getRoleDestination(role, from), { replace: true })
     } catch (error) {
-      const body: unknown = isAxiosError(error) ? error.response?.data : null
-      const message =
-        body && typeof body === 'object' && 'message' in body && typeof body.message === 'string'
-          ? body.message
-          : '로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.'
-      const trace =
-        body && typeof body === 'object' && 'traceId' in body && typeof body.traceId === 'string'
-          ? body.traceId
-          : null
-      setError('root', { message: trace ? message + ' (문의 번호 ' + trace + ')' : message })
+      setError('root', { message: getLoginErrorMessage(error) })
     }
   }
+
   return (
     <main className="grid min-h-screen place-items-center bg-scaffold px-5 py-12">
       <section className="w-full max-w-md">

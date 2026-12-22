@@ -61,3 +61,37 @@ it('로그인 후 메모리를 초기화해도 세션을 복구하고 로그아�
   expect(end).toHaveBeenCalledOnce()
   expect(useAuthStore.getState().accessToken).toBeNull()
 })
+
+it('조사관 로그인 후 로그아웃이 403이면 세션을 유지하고 재시도할 수 있다', async () => {
+  const refresh = vi.fn()
+  server.use(
+    http.post('*/api/auth/login', () =>
+      HttpResponse.json({ success: true, data: { accessToken: 'token', role: 'INVESTIGATOR' } }),
+    ),
+    http.post('*/api/auth/logout', () => new HttpResponse(null, { status: 403 })),
+    http.post('*/api/auth/refresh', () => {
+      refresh()
+      return new HttpResponse(null, { status: 401 })
+    }),
+  )
+  const router = submit()
+  const button = await screen.findByRole('button', { name: '로그아웃' })
+  fireEvent.click(button)
+  expect(await screen.findByRole('alert')).toHaveTextContent('로그아웃하지 못했습니다')
+  expect(router.state.location.pathname).toBe('/investigator')
+  expect(useAuthStore.getState().accessToken).toBe('token')
+  expect(button).toBeEnabled()
+  expect(refresh).not.toHaveBeenCalled()
+})
+
+it('유효하지 않은 세션 응답으로 보호 화면에 진입하지 않는다', async () => {
+  server.use(
+    http.post('*/api/auth/login', () =>
+      HttpResponse.json({ success: true, data: { accessToken: '  ', role: 'ADMIN' } }),
+    ),
+  )
+  const router = submit()
+  expect(await screen.findByRole('alert')).toHaveTextContent('로그인할 수 없습니다')
+  expect(router.state.location.pathname).toBe('/login')
+  expect(useAuthStore.getState().accessToken).toBeNull()
+})
