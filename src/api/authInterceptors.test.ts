@@ -188,3 +188,49 @@ it('apiClient는 refresh가 실패한 401을 ApiRequestError로 바꾼다', asyn
   expect(error).toBeInstanceOf(ApiRequestError)
   expect(error).toMatchObject({ status: 401 })
 })
+
+it('로그아웃 후 늦게 도착한 401은 refresh를 보내지 않고 세션을 되살리지 않는다', async () => {
+  useAuthStore.getState().setSession('old-token', 'ADMIN')
+  server.use(
+    http.get('*/api/me', () => {
+      // 서버가 응답하기 전에 로그아웃한 상황
+      useAuthStore.getState().clearSession()
+      return new HttpResponse(null, { status: 401 })
+    }),
+  )
+  const refresh = refreshApi(() =>
+    HttpResponse.json({ success: true, data: { accessToken: 'new-token', role: 'ADMIN' } }),
+  )
+
+  await expect(createClient().get('/me')).rejects.toMatchObject({ response: { status: 401 } })
+  expect(refresh.count).toBe(0)
+  expect(useAuthStore.getState()).toMatchObject({ accessToken: null, role: null })
+})
+
+it('토큰 없이 보낸 요청의 401은 refresh 후 다시 보낸다', async () => {
+  protectedApi()
+  const refresh = refreshApi(() =>
+    HttpResponse.json({ success: true, data: { accessToken: 'new-token', role: 'ADMIN' } }),
+  )
+
+  const { data } = await createClient().get('/me')
+
+  expect(data).toEqual({ ok: true })
+  expect(refresh.count).toBe(1)
+})
+
+it('refresh를 기다리는 동안 취소한 요청은 취소 에러로 끝난다', async () => {
+  useAuthStore.getState().setSession('expired-token', 'ADMIN')
+  protectedApi()
+  const controller = new AbortController()
+  refreshApi(() => {
+    controller.abort()
+    return new HttpResponse(null, { status: 401 })
+  })
+
+  const error: unknown = await apiClient
+    .get('/me', { baseURL: '/api', signal: controller.signal })
+    .catch((e: unknown) => e)
+
+  expect(axios.isCancel(error)).toBe(true)
+})

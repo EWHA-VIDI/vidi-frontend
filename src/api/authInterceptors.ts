@@ -1,5 +1,5 @@
 import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios'
-import { isAxiosError } from 'axios'
+import { CanceledError, isAxiosError } from 'axios'
 
 import { AUTH_PATH_PATTERN, refreshAccessToken } from '@/api/authSession'
 import { useAuthStore } from '@/stores/authStore'
@@ -35,7 +35,14 @@ export function setupAuthInterceptors(instance: AxiosInstance) {
       return instance.request(config)
     }
 
+    // 로그아웃 전에 보낸 요청의 401이 늦게 도착하면 refresh로 세션을 되살리지 않음
+    if (!currentToken && sentAuthorization) return Promise.reject(error)
+
     const accessToken = await refreshAccessToken()
+    // refresh를 기다리는 동안 취소된 요청은 401이 아니라 취소 에러로 끝냄
+    if (config.signal?.aborted) {
+      return Promise.reject(new CanceledError(undefined, undefined, config))
+    }
     if (!accessToken) return Promise.reject(error)
 
     // 다시 보낼 때 요청 인터셉터가 새 access token을 붙임
