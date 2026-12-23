@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { login } from '@/api/authSession'
 import { ROUTES } from '@/constants/routes'
-import { getLoginErrorMessage } from '@/features/auth/api/loginError'
+import { getLoginError } from '@/features/auth/api/loginError'
 import {
   getRoleDestination,
   useLoginRedirectPath,
@@ -28,7 +28,12 @@ export function LoginPage() {
       const role = await login({ loginId: username, password })
       await navigate(getRoleDestination(role, from), { replace: true })
     } catch (error) {
-      setError('root', { message: getLoginErrorMessage(error) })
+      const failure = getLoginError(error)
+      for (const { field, reason } of failure.errors) {
+        if (field === 'loginId' || field === 'password')
+          setError(field === 'loginId' ? 'username' : 'password', { message: reason })
+      }
+      setError('root', { message: failure.message })
     }
   }
 

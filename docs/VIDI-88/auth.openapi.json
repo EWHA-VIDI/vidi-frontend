@@ -15,7 +15,19 @@
           "200": {
             "description": "세션 발급",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/SessionResponse" } }
+              "application/json": { "schema": { "$ref": "#/components/schemas/AuthSession" } }
+            }
+          },
+          "400": {
+            "description": "인증 요청 오류",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "인증 요청 오류",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
         }
@@ -28,14 +40,37 @@
           "200": {
             "description": "세션 갱신",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/SessionResponse" } }
+              "application/json": { "schema": { "$ref": "#/components/schemas/AuthSession" } }
+            }
+          },
+          "401": {
+            "description": "인증 요청 오류",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "인증 요청 오류",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
           }
         }
       }
     },
     "/api/auth/logout": {
-      "post": { "operationId": "logout", "responses": { "204": { "description": "세션 폐기" } } }
+      "post": {
+        "operationId": "logout",
+        "responses": {
+          "204": { "description": "세션 폐기" },
+          "403": {
+            "description": "인증 요청 오류",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -45,20 +80,29 @@
         "required": ["loginId", "password"],
         "properties": { "loginId": { "type": "string" }, "password": { "type": "string" } }
       },
-      "SessionResponse": {
-        "type": "object",
-        "required": ["success", "data"],
-        "properties": {
-          "success": { "type": "boolean" },
-          "data": { "$ref": "#/components/schemas/AuthSession" }
-        }
-      },
       "AuthSession": {
         "type": "object",
         "required": ["accessToken", "role"],
         "properties": {
           "accessToken": { "type": "string" },
           "role": { "type": "string", "enum": ["ADMIN", "INVESTIGATOR"] }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["code", "message", "errors", "traceId"],
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["field", "reason"],
+              "properties": { "field": { "type": "string" }, "reason": { "type": "string" } }
+            }
+          },
+          "traceId": { "type": "string", "nullable": true }
         }
       }
     }

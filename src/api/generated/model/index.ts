@@ -7,5 +7,6 @@
 
 export * from './authSession';
 export * from './authSessionRole';
+export * from './errorResponse';
+export * from './errorResponseErrorsItem';
 export * from './loginRequest';
-export * from './sessionResponse';

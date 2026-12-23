@@ -1,26 +1,22 @@
 import axios from 'axios'
 import { z } from 'zod'
 
-import { AuthSessionRole, type LoginRequest, type SessionResponse } from '@/api/generated/model'
+import { type AuthSession, AuthSessionRole, type LoginRequest } from '@/api/generated/model'
 import { queryClient } from '@/api/queryClient'
 import { useAuthStore } from '@/stores/authStore'
 
-export const AUTH_PATH_PREFIX = '/auth/'
+export const AUTH_PATH_PREFIX = '/api/auth/'
 export const REFRESH_PATH = `${AUTH_PATH_PREFIX}refresh`
 
 // refresh 요청은 apiClient의 인터셉터(토큰 첨부, 401 처리)를 거치지 않도록 따로 보냄
 // refresh token은 HttpOnly 쿠키라 브라우저가 자동으로 붙임 (FE와 API가 같은 도메인)
 const authClient = axios.create({
-  baseURL: '/api',
   timeout: 10_000,
 })
 
 const sessionSchema = z.object({
-  success: z.literal(true),
-  data: z.object({
-    accessToken: z.string().trim().min(1),
-    role: z.enum(AuthSessionRole),
-  }),
+  accessToken: z.string().trim().min(1),
+  role: z.enum(AuthSessionRole),
 })
 
 function clearSession() {
@@ -33,6 +29,7 @@ let refreshPromise: Promise<string | null> | null = null
 // refresh 요청을 보내 새 access token으로 세션을 갱신함. 실패하면 세션을 지우고 null을 돌려줌
 // 여러 요청이 동시에 401을 받아도 refresh 요청은 한 번만 보냄
 export function refreshAccessToken(): Promise<string | null> {
+  if (loggingOut) return Promise.resolve(null)
   refreshPromise ??= requestRefresh().finally(() => {
     refreshPromise = null
   })
@@ -59,19 +56,25 @@ export async function restoreSession() {
 }
 
 async function requestSession(path: string, body?: LoginRequest) {
-  const { data } = await authClient.post<SessionResponse>(path, body)
-  return sessionSchema.parse(data).data
+  const { data } = await authClient.post<AuthSession>(path, body)
+  return sessionSchema.parse(data)
 }
 
 export async function login(body: LoginRequest) {
-  const session = await requestSession('/auth/login', body)
+  const session = await requestSession('/api/auth/login', body)
   queryClient.clear()
   useAuthStore.getState().setSession(session.accessToken, session.role)
   return session.role
 }
 
+let loggingOut = false
 export async function logout() {
-  await refreshPromise
-  await authClient.post('/auth/logout')
-  clearSession()
+  loggingOut = true
+  try {
+    await refreshPromise
+    await authClient.post('/api/auth/logout')
+    clearSession()
+  } finally {
+    loggingOut = false
+  }
 }

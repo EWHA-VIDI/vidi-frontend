@@ -24,13 +24,15 @@ export function setupAuthInterceptors(instance: AxiosInstance) {
     }
 
     const config: RetriableRequestConfig = error.config
-    if (config.url?.startsWith(AUTH_PATH_PREFIX)) return Promise.reject(error)
+    if (config.url?.startsWith(AUTH_PATH_PREFIX) || config.url?.startsWith('/auth/'))
+      return Promise.reject(error)
     if (config.authRetried) return Promise.reject(error)
     config.authRetried = true
 
     // 이전 토큰으로 보낸 요청의 401이 refresh가 끝난 뒤 늦게 도착하면 refresh 없이 새 토큰으로 다시 보냄
     const { accessToken: currentToken } = useAuthStore.getState()
     const sentAuthorization = config.headers.get('Authorization')
+    if (!currentToken && sentAuthorization) return Promise.reject(error)
     if (currentToken && sentAuthorization !== `Bearer ${currentToken}`) {
       return instance.request(config)
     }
