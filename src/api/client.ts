@@ -9,7 +9,6 @@ const TIMEOUT_ERROR_MESSAGE = '서버 응답이 늦어지고 있습니다. 잠�
 const UNKNOWN_ERROR_MESSAGE = '요청을 처리하지 못했습니다.'
 
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: DEFAULT_TIMEOUT_MS,
   headers: {
     Accept: 'application/json',

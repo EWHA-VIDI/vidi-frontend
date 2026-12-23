@@ -6,7 +6,7 @@ BE와 FE가 주고받는 요청·응답 형식을 정한다. BE 레포의 `10-ap
 
 ## 요청
 
-- API 경로는 `/api`로 시작한다. FE는 `VITE_API_BASE_URL`(기본값 `/api`)을 baseURL로 쓰고, 개발 서버에서는 Vite proxy가 BE로 전달한다.
+- API 경로는 `/api`로 시작한다. FE는 orval 생성 경로에 `/api`가 들어 있으므로 baseURL을 따로 두지 않는다. 개발 서버에서는 Vite proxy가, 배포 환경에서는 nginx가 BE로 전달한다.
 - 요청과 응답 본문은 JSON으로 주고받는다.
 
 ## 성공 응답
