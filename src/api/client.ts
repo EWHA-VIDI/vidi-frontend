@@ -32,7 +32,9 @@ export function toApiRequestError(error: unknown): ApiRequestError {
   if (error.code === AxiosError.ECONNABORTED || error.code === AxiosError.ETIMEDOUT) {
     return new ApiRequestError(TIMEOUT_ERROR_MESSAGE, { isTimeout: true, cause: error })
   }
-  if (!error.response) return new ApiRequestError(NETWORK_ERROR_MESSAGE, { cause: error })
+  if (error.code === AxiosError.ERR_NETWORK) {
+    return new ApiRequestError(NETWORK_ERROR_MESSAGE, { isNetworkError: true, cause: error })
+  }
 
   return new ApiRequestError(UNKNOWN_ERROR_MESSAGE, { status, cause: error })
 }

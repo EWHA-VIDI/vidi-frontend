@@ -47,13 +47,23 @@ it('ErrorResponse 형식이 아닌 실패 응답에는 traceId를 만들어 붙�
   expect(getApiError(error)).toBeUndefined()
 })
 
-it('네트워크 오류는 status 없이 연결 실패 문구로 바꾼다', async () => {
+it('네트워크 오류는 status 없이 isNetworkError와 연결 실패 문구로 바꾼다', async () => {
   server.use(http.get('*/api/members/1', () => HttpResponse.error()))
 
   const error = await catchError(apiClient.get('/api/members/1'))
 
   expect(error).toBeInstanceOf(ApiRequestError)
-  expect(error).toMatchObject({ status: undefined, message: expect.stringContaining('연결') })
+  expect(error).toMatchObject({
+    status: undefined,
+    isNetworkError: true,
+    message: expect.stringContaining('연결'),
+  })
+})
+
+it('axios 밖에서 난 예외는 네트워크 오류로 표시하지 않는다', () => {
+  const error = toApiRequestError(new TypeError('Invalid URL'))
+
+  expect(error).toMatchObject({ status: undefined, isNetworkError: false, isTimeout: false })
 })
 
 it('타임아웃은 status 없이 isTimeout으로 표시한다', () => {

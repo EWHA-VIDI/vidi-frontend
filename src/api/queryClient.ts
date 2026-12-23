@@ -4,12 +4,11 @@ import { ApiRequestError } from '@/lib/apiError'
 
 const MAX_QUERY_RETRY = 1
 
-// 타임아웃·4xx는 재시도하지 않음
+// 네트워크 오류와 5xx만 재시도함
 export function shouldRetryQuery(failureCount: number, error: unknown) {
   if (failureCount >= MAX_QUERY_RETRY) return false
   if (!(error instanceof ApiRequestError)) return false
-  if (error.isTimeout) return false
-  return error.status === undefined || error.status >= 500
+  return error.isNetworkError || (error.status !== undefined && error.status >= 500)
 }
 
 export const queryClient = new QueryClient({
