@@ -1,7 +1,11 @@
-import type { ApiError } from '@/types/api'
+import type { ApiError, ApiFieldError } from '@/types/api'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
+}
+
+function isFieldError(value: unknown): value is ApiFieldError {
+  return isRecord(value) && typeof value.field === 'string' && typeof value.reason === 'string'
 }
 
 function isApiError(value: unknown): value is ApiError {
@@ -9,7 +13,9 @@ function isApiError(value: unknown): value is ApiError {
     isRecord(value) &&
     typeof value.code === 'string' &&
     typeof value.message === 'string' &&
-    typeof value.traceId === 'string'
+    (value.errors === undefined ||
+      (Array.isArray(value.errors) && value.errors.every(isFieldError))) &&
+    (value.traceId === null || typeof value.traceId === 'string')
   )
 }
 

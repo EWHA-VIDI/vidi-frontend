@@ -1,7 +1,13 @@
+export type ApiFieldError = {
+  field: string
+  reason: string
+}
+
 export type ApiError = {
   code: string
   message: string
-  traceId: string
+  errors?: ApiFieldError[]
+  traceId: string | null
 }
 
 export type PageResponse<T> = {
