@@ -83,3 +83,35 @@ it('refresh 응답 전에 로그아웃하면 늦게 온 응답으로 세션을 �
   await expect(refreshing).resolves.toBeNull()
   expect(useAuthStore.getState()).toMatchObject({ accessToken: null, role: null })
 })
+
+it.each([
+  { result: '성공', status: 200 },
+  { result: '실패', status: 401 },
+])(
+  'refresh 응답 전에 다시 로그인하면 refresh가 $result해도 새 세션을 유지한다',
+  async ({ status }) => {
+    useAuthStore.getState().setSession('old-token', 'ADMIN')
+    let respond: () => void = () => {}
+    const responded = new Promise<void>((resolve) => (respond = resolve))
+    server.use(
+      http.post('*/api/auth/refresh', async () => {
+        await responded
+        return HttpResponse.json(
+          { success: true, data: { accessToken: 'new-token', role: 'ADMIN' } },
+          { status },
+        )
+      }),
+    )
+
+    const refreshing = refreshAccessToken()
+    useAuthStore.getState().clearSession()
+    useAuthStore.getState().setSession('other-token', 'INVESTIGATOR')
+    respond()
+
+    await expect(refreshing).resolves.toBeNull()
+    expect(useAuthStore.getState()).toMatchObject({
+      accessToken: 'other-token',
+      role: 'INVESTIGATOR',
+    })
+  },
+)

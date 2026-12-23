@@ -34,24 +34,20 @@ export function refreshAccessToken(): Promise<string | null> {
 }
 
 async function requestRefresh() {
-  // refresh 응답을 기다리는 동안 로그아웃되면 늦게 온 응답으로 세션을 되살리지 않음
-  let loggedOut = false
-  const unsubscribe = useAuthStore.subscribe((state) => {
-    if (state.accessToken === null) loggedOut = true
-  })
+  // refresh 응답을 기다리는 동안 로그아웃하거나 다시 로그인하면 이전 세션의 결과를 반영하지 않음
+  // 세션이 바뀌면 store의 상태 객체도 바뀌므로 시작할 때의 객체와 비교함
+  const session = useAuthStore.getState()
 
   try {
     const { data: body } = await refreshClient.post<ApiResponse<RefreshResponse>>(REFRESH_PATH)
-    unsubscribe()
-    if (loggedOut) return null
+    if (useAuthStore.getState() !== session) return null
     const { accessToken, role } = body.data
     // 200이어도 토큰이 없으면 refresh 실패로 처리함
     if (!accessToken) throw new Error('refresh 응답에 access token이 없습니다.')
     useAuthStore.getState().setSession(accessToken, role)
     return accessToken
   } catch {
-    unsubscribe()
-    useAuthStore.getState().clearSession()
+    if (useAuthStore.getState() === session) session.clearSession()
     return null
   }
 }
