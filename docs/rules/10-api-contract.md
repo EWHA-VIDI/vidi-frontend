@@ -11,16 +11,7 @@ BE와 FE가 주고받는 요청·응답 형식을 정한다. BE 레포의 `10-ap
 
 ## 성공 응답
 
-- 본문이 있는 성공 응답은 `{ success: true, data }`로 감싸 보낸다. 실제 응답 DTO는 `data`에 있다.
-- 본문이 없는 성공 응답은 204로 보내고 감싸지 않는다.
-
-```ts
-export type ApiResponse<T> = {
-  success: true
-  data: T
-}
-```
-
+- 응답 DTO를 감싸지 않고 그대로 보낸다. `{ success, data }` 같은 공통 래퍼를 쓰지 않는다.
 - 성공 여부와 종류는 HTTP 상태 코드로 구분한다.
 
 | 상태 | 사용하는 경우                   |
@@ -31,7 +22,7 @@ export type ApiResponse<T> = {
 
 ## 목록 응답
 
-- 페이지가 있는 목록은 `PageResponse<T>`를 `data`에 담아 보낸다. 필드 이름은 `src/types/api.ts`와 같게 맞춘다.
+- 페이지가 있는 목록은 `PageResponse<T>`로 보낸다. 필드 이름은 `src/types/api.ts`와 같게 맞춘다.
 
 ```ts
 export type PageResponse<T> = {
@@ -46,8 +37,7 @@ export type PageResponse<T> = {
 
 ## 실패 응답
 
-- 실패하면 `{ success: false, code, message, errors, traceId }`로 보낸다. FE는 이 중 `code`, `message`, `traceId`를 `ApiError`로 읽는다.
-- `errors`는 필드 단위 검증 실패를 `{ field, reason }` 목록으로 담고, 없으면 빈 배열로 보낸다.
+- 실패하면 항상 `{ code, message, traceId }` 세 필드를 모두 보낸다. 필드를 빼거나 다른 형식으로 보내지 않는다.
 
 ```ts
 export type ApiError = {
@@ -57,7 +47,7 @@ export type ApiError = {
 }
 ```
 
-- `code`는 BE `ErrorCode` enum 이름을 그대로 쓴다. 예: `NOT_FOUND`, `INVALID_INPUT`
+- `code`는 `도메인_상황` 형식의 대문자로 쓴다. 예: `MEMBER_NOT_FOUND`, `COMMON_INVALID_INPUT`
 - `message`는 사용자에게 그대로 보여 줄 수 있는 한국어 문장으로 쓴다.
 - `traceId`는 BE 로그의 traceId와 같은 값을 보낸다. FE는 traceId를 만들어 붙이지 않고, 서버가 보낸 값만 화면에 보여 준다.
 - 화면 분기는 `message`가 아니라 `code`로 한다.

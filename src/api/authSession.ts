@@ -1,7 +1,6 @@
 import axios from 'axios'
 
 import { useAuthStore } from '@/stores/authStore'
-import type { ApiResponse } from '@/types/api'
 import type { UserRole } from '@/types/auth'
 
 // TODO(VIDI-26): BE 로그인·refresh API가 나오면 orval 생성 타입으로 교체
@@ -10,15 +9,12 @@ type RefreshResponse = {
   role: UserRole
 }
 
-const AUTH_PATH_PREFIX = '/auth/'
-// baseURL에 /api가 있으면 /auth/, 없으면 /api/auth/로 시작함
-export const AUTH_PATH_PATTERN = /^(\/api)?\/auth\//
+export const AUTH_PATH_PREFIX = '/api/auth/'
 export const REFRESH_PATH = `${AUTH_PATH_PREFIX}refresh`
 
 // refresh 요청은 apiClient의 인터셉터(토큰 첨부, 401 처리)를 거치지 않도록 따로 보냄
 // refresh token은 HttpOnly 쿠키라 브라우저가 자동으로 붙임 (FE와 API가 같은 도메인)
 const refreshClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 10_000,
 })
 
@@ -39,9 +35,9 @@ async function requestRefresh() {
   const session = useAuthStore.getState()
 
   try {
-    const { data: body } = await refreshClient.post<ApiResponse<RefreshResponse>>(REFRESH_PATH)
+    const { data } = await refreshClient.post<RefreshResponse>(REFRESH_PATH)
     if (useAuthStore.getState() !== session) return null
-    const { accessToken, role } = body.data
+    const { accessToken, role } = data
     // 200이어도 토큰이 없으면 refresh 실패로 처리함
     if (!accessToken) throw new Error('refresh 응답에 access token이 없습니다.')
     useAuthStore.getState().setSession(accessToken, role)
