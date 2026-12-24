@@ -27,3 +27,8 @@ it('브라우저가 외부 주소로 해석하는 우회 입력도 막는다', (
 it('해시가 붙은 로그인 화면으로도 보내지 않는다', () => {
   expect(getLoginRedirectPath({ from: '/login#top' })).toBe('/')
 })
+
+it('정리된 경로가 //로 시작해 외부 주소가 되는 입력도 막는다', () => {
+  expect(getLoginRedirectPath({ from: '/.//evil.com' })).toBe('/')
+  expect(getLoginRedirectPath({ from: '/..//evil.com' })).toBe('/')
+})
