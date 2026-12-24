@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
 
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
@@ -31,6 +31,18 @@ afterEach(() => useAuthStore.getState().clearSession())
 it('로그인 후 돌아갈 쿼리와 해시를 보존한다', async () => {
   renderRoute()
   expect(await screen.findByText('{"from":"/admin?tab=pending#latest"}')).toBeInTheDocument()
+})
+
+it('세션 복구가 끝나기 전에는 로그인 화면으로 보내지 않고, 복구되면 화면을 보여준다', async () => {
+  useAuthStore.setState({ isInitialized: false })
+  renderRoute()
+
+  expect(screen.queryByText(/"from"/)).not.toBeInTheDocument()
+  expect(screen.queryByText('관리자 화면')).not.toBeInTheDocument()
+
+  act(() => useAuthStore.getState().setSession('restored-token', 'ADMIN'))
+
+  expect(await screen.findByText('관리자 화면')).toBeInTheDocument()
 })
 
 it('허용된 역할은 보호된 화면을 볼 수 있다', () => {
