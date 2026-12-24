@@ -6,7 +6,7 @@ export type ApiFieldError = {
 export type ApiError = {
   code: string
   message: string
-  errors?: ApiFieldError[]
+  errors: ApiFieldError[]
   traceId: string | null
 }
 

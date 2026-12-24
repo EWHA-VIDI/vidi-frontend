@@ -7,7 +7,12 @@ import { ErrorBoundary } from '@/components/feedback/ErrorBoundary'
 function Crash(): never {
   throw Object.assign(new Error('render failed'), {
     response: {
-      data: { code: 'SERVER_ERROR', message: '다시 시도해 주세요.', traceId: 'trace-123' },
+      data: {
+        code: 'SERVER_ERROR',
+        message: '다시 시도해 주세요.',
+        errors: [],
+        traceId: 'trace-123',
+      },
     },
   })
 }

@@ -29,7 +29,12 @@ it('조회 훅이 apiClient를 거쳐 응답 본문을 받는다', async () => {
 
 it('4xx는 재시도하지 않고 ApiRequestError를 error로 돌려준다', async () => {
   let requestCount = 0
-  const errorBody = { code: 'MEMBER_NOT_FOUND', message: '회원이 없습니다.', traceId: 't-1' }
+  const errorBody = {
+    code: 'MEMBER_NOT_FOUND',
+    message: '회원이 없습니다.',
+    errors: [],
+    traceId: 't-1',
+  }
   server.use(
     http.get('*/api/members/1', () => {
       requestCount += 1

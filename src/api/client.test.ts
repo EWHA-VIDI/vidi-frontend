@@ -8,6 +8,7 @@ import { server } from '@/test/mocks/server'
 const errorBody = {
   code: 'MEMBER_NOT_FOUND',
   message: '회원을 찾을 수 없습니다.',
+  errors: [],
   traceId: 'trace-1',
 }
 

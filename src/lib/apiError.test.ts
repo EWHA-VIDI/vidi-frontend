@@ -1,6 +1,6 @@
 import { getApiError } from '@/lib/apiError'
 
-const error = { code: 'ERROR', message: '요청 실패', traceId: 'server-trace' }
+const error = { code: 'ERROR', message: '요청 실패', errors: [], traceId: 'server-trace' }
 
 it('서버 오류, Axios 응답과 Router 응답에서 같은 API 오류를 읽는다', () => {
   expect(getApiError(error)).toEqual(error)
@@ -15,7 +15,7 @@ it('입력 칸별 오류를 errors로 읽는다', () => {
 })
 
 it('traceId가 null이어도 code와 message를 읽는다', () => {
-  const withoutTrace = { ...error, errors: [], traceId: null }
+  const withoutTrace = { ...error, traceId: null }
 
   expect(getApiError({ data: withoutTrace })).toEqual(withoutTrace)
 })

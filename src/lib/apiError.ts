@@ -13,8 +13,8 @@ function isApiError(value: unknown): value is ApiError {
     isRecord(value) &&
     typeof value.code === 'string' &&
     typeof value.message === 'string' &&
-    (value.errors === undefined ||
-      (Array.isArray(value.errors) && value.errors.every(isFieldError))) &&
+    Array.isArray(value.errors) &&
+    value.errors.every(isFieldError) &&
     (value.traceId === null || typeof value.traceId === 'string')
   )
 }
