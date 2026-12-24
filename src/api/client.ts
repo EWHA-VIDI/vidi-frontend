@@ -9,7 +9,6 @@ const TIMEOUT_ERROR_MESSAGE = '서버 응답이 늦어지고 있습니다. 잠�
 const UNKNOWN_ERROR_MESSAGE = '요청을 처리하지 못했습니다.'
 
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: DEFAULT_TIMEOUT_MS,
   headers: {
     Accept: 'application/json',
@@ -31,9 +30,11 @@ export function toApiRequestError(error: unknown): ApiRequestError {
 
   if (data) return new ApiRequestError(data.message, { status, data, cause: error })
   if (error.code === AxiosError.ECONNABORTED || error.code === AxiosError.ETIMEDOUT) {
-    return new ApiRequestError(TIMEOUT_ERROR_MESSAGE, { cause: error })
+    return new ApiRequestError(TIMEOUT_ERROR_MESSAGE, { isTimeout: true, cause: error })
   }
-  if (!error.response) return new ApiRequestError(NETWORK_ERROR_MESSAGE, { cause: error })
+  if (error.code === AxiosError.ERR_NETWORK) {
+    return new ApiRequestError(NETWORK_ERROR_MESSAGE, { isNetworkError: true, cause: error })
+  }
 
   return new ApiRequestError(UNKNOWN_ERROR_MESSAGE, { status, cause: error })
 }
