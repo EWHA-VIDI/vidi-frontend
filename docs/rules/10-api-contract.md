@@ -53,7 +53,7 @@ export type ApiError = {
 }
 ```
 
-- `code`는 `도메인_상황` 형식의 대문자로 쓴다. 예: `MEMBER_NOT_FOUND`, `INVALID_INPUT`
+- `code`는 BE `ErrorCode` enum 이름을 그대로 쓴다. 예: `NOT_FOUND`, `INVALID_INPUT`
 - `message`는 사용자에게 그대로 보여 줄 수 있는 한국어 문장으로 쓴다.
 - `errors`는 입력값 검증 실패를 칸별로 담고, 해당 없으면 빈 배열로 보낸다. 여러 칸을 함께 보는 검증 실패는 `field`가 빈 문자열이다.
 - `traceId`는 BE 로그의 traceId와 같은 값을 보낸다. FE는 traceId를 만들어 붙이지 않고, 서버가 보낸 값만 화면에 보여 준다.
