@@ -15,7 +15,9 @@
           "200": {
             "description": "세션 발급",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/AuthSession" } }
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthSessionResponse" }
+              }
             }
           },
           "400": {
@@ -26,6 +28,12 @@
           },
           "401": {
             "description": "인증 요청 오류",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "429": {
+            "description": "로그인 시도 횟수 초과",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
             }
@@ -40,7 +48,9 @@
           "200": {
             "description": "세션 갱신",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/AuthSession" } }
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthSessionResponse" }
+              }
             }
           },
           "401": {
@@ -77,15 +87,19 @@
     "schemas": {
       "LoginRequest": {
         "type": "object",
-        "required": ["loginId", "password"],
-        "properties": { "loginId": { "type": "string" }, "password": { "type": "string" } }
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "maxLength": 100 },
+          "password": { "type": "string", "maxLength": 72 }
+        }
       },
-      "AuthSession": {
+      "AuthSessionResponse": {
         "type": "object",
-        "required": ["accessToken", "role"],
+        "required": ["accessToken", "role", "status"],
         "properties": {
           "accessToken": { "type": "string" },
-          "role": { "type": "string", "enum": ["ADMIN", "INVESTIGATOR"] }
+          "role": { "type": "string", "enum": ["ADMIN", "INVESTIGATOR"] },
+          "status": { "type": "string", "enum": ["ACTIVE", "PENDING", "REJECTED", "SUSPENDED"] }
         }
       },
       "ErrorResponse": {

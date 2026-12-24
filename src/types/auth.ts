@@ -1,1 +1,1 @@
-export type { AuthSessionRole as UserRole } from '@/api/generated/model'
+export type { AuthSessionResponseRole as UserRole } from '@/api/generated/model'

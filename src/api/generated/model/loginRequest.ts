@@ -6,6 +6,8 @@
  */
 
 export interface LoginRequest {
-  loginId: string;
+  /** @maxLength 100 */
+  email: string;
+  /** @maxLength 72 */
   password: string;
 }

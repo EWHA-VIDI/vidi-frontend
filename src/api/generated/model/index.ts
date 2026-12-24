@@ -5,8 +5,9 @@
  * OpenAPI spec version: 0.1
  */
 
-export * from './authSession';
-export * from './authSessionRole';
+export * from './authSessionResponse';
+export * from './authSessionResponseRole';
+export * from './authSessionResponseStatus';
 export * from './errorResponse';
 export * from './errorResponseErrorsItem';
 export * from './loginRequest';

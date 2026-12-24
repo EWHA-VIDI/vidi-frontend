@@ -1,16 +1,23 @@
 import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios'
-import { isAxiosError } from 'axios'
+import axios, { isAxiosError } from 'axios'
 
 import { AUTH_PATH_PREFIX, refreshAccessToken } from '@/api/authSession'
 import { useAuthStore } from '@/stores/authStore'
 
-type RetriableRequestConfig = InternalAxiosRequestConfig & { authRetried?: boolean }
+type RetriableRequestConfig = InternalAxiosRequestConfig & {
+  authRetried?: boolean
+  sessionVersion?: number
+}
 
 // axios 인스턴스에 인증 인터셉터를 붙임
 // apiClient에 연결할 때는 에러 변환 인터셉터보다 먼저 호출해서 axios 원본 에러를 받게 함
 export function setupAuthInterceptors(instance: AxiosInstance) {
   instance.interceptors.request.use((config) => {
-    const { accessToken } = useAuthStore.getState()
+    const { accessToken, sessionVersion } = useAuthStore.getState()
+    const request: RetriableRequestConfig = config
+    if (request.sessionVersion !== undefined && request.sessionVersion !== sessionVersion)
+      throw new axios.CanceledError('로그인 세션 변경')
+    request.sessionVersion = sessionVersion
     if (accessToken) config.headers.set('Authorization', `Bearer ${accessToken}`)
     return config
   })
@@ -26,7 +33,8 @@ export function setupAuthInterceptors(instance: AxiosInstance) {
     const config: RetriableRequestConfig = error.config
     if (config.url?.startsWith(AUTH_PATH_PREFIX) || config.url?.startsWith('/auth/'))
       return Promise.reject(error)
-    if (config.authRetried) return Promise.reject(error)
+    if (config.sessionVersion !== useAuthStore.getState().sessionVersion || config.authRetried)
+      return Promise.reject(error)
     config.authRetried = true
 
     // 이전 토큰으로 보낸 요청의 401이 refresh가 끝난 뒤 늦게 도착하면 refresh 없이 새 토큰으로 다시 보냄

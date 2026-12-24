@@ -11,7 +11,7 @@ afterEach(() => useAuthStore.setState(initialState, true))
 it('refresh에 성공하면 새 access token으로 세션을 저장한다', async () => {
   server.use(
     http.post('*/api/auth/refresh', () =>
-      HttpResponse.json({ accessToken: 'new-token', role: 'INVESTIGATOR' }),
+      HttpResponse.json({ status: 'ACTIVE', accessToken: 'new-token', role: 'INVESTIGATOR' }),
     ),
   )
 
@@ -24,7 +24,7 @@ it('refresh에 성공하면 새 access token으로 세션을 저장한다', asyn
 })
 
 it('refresh에 실패하면 세션을 지우고 null을 돌려준다', async () => {
-  useAuthStore.getState().setSession('old-token', 'ADMIN')
+  useAuthStore.getState().setSession('old-token', 'ADMIN', 'ACTIVE')
   server.use(http.post('*/api/auth/refresh', () => new HttpResponse(null, { status: 401 })))
 
   await expect(refreshAccessToken()).resolves.toBeNull()
@@ -36,7 +36,7 @@ it('동시에 호출해도 refresh 요청은 한 번만 보낸다', async () => 
   server.use(
     http.post('*/api/auth/refresh', () => {
       requestCount += 1
-      return HttpResponse.json({ accessToken: 'new-token', role: 'ADMIN' })
+      return HttpResponse.json({ status: 'ACTIVE', accessToken: 'new-token', role: 'ADMIN' })
     }),
   )
 
@@ -55,13 +55,13 @@ it('세션 복구가 실패해도 복구 완료 상태가 된다', async () => {
 })
 
 it('refresh 응답 전에 로그아웃하면 늦게 온 응답으로 세션을 되살리지 않는다', async () => {
-  useAuthStore.getState().setSession('old-token', 'ADMIN')
+  useAuthStore.getState().setSession('old-token', 'ADMIN', 'ACTIVE')
   let respond: () => void = () => {}
   const responded = new Promise<void>((resolve) => (respond = resolve))
   server.use(
     http.post('*/api/auth/refresh', async () => {
       await responded
-      return HttpResponse.json({ accessToken: 'new-token', role: 'ADMIN' })
+      return HttpResponse.json({ status: 'ACTIVE', accessToken: 'new-token', role: 'ADMIN' })
     }),
   )
 

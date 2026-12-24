@@ -14,6 +14,7 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   const role = useAuthStore((state) => state.role)
   const isInitialized = useAuthStore((state) => state.isInitialized)
 
+  const status = useAuthStore((s) => s.status)
   if (!isInitialized) return null
 
   if (!accessToken || !role) {
@@ -26,6 +27,7 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
     )
   }
 
+  if (status !== 'ACTIVE') return <Navigate to={ROUTES.accountStatus} replace />
   if (!allowedRoles.includes(role)) {
     return <Navigate to={ROUTES.home} replace />
   }

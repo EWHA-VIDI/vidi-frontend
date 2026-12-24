@@ -11,7 +11,7 @@ function submit() {
   useAuthStore.getState().clearSession()
   const router = createMemoryRouter(routes, { initialEntries: ['/login'] })
   render(<RouterProvider router={router} />)
-  fireEvent.change(screen.getByLabelText('아이디'), { target: { value: 'demo' } })
+  fireEvent.change(screen.getByLabelText('이메일'), { target: { value: 'demo@example.org' } })
   fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'sample' } })
   fireEvent.click(screen.getByRole('button', { name: '로그인' }))
   return router
@@ -24,7 +24,7 @@ it('로그인 실패 메시지를 표시하고 갱신하지 않는다', async ()
   server.use(
     http.post('*/api/auth/login', () =>
       HttpResponse.json(
-        { code: 'UNAUTHORIZED', errors: [], traceId: 'abc', message: '아이디를 확인해 주세요.' },
+        { code: 'UNAUTHORIZED', errors: [], traceId: 'abc', message: '이메일를 확인해 주세요.' },
         { status: 401 },
       ),
     ),
@@ -34,16 +34,17 @@ it('로그인 실패 메시지를 표시하고 갱신하지 않는다', async ()
     }),
   )
   submit()
-  expect(await screen.findByRole('alert')).toHaveTextContent('아이디를 확인해 주세요.')
+  expect(await screen.findByRole('alert')).toHaveTextContent('이메일를 확인해 주세요.')
   expect(refresh).not.toHaveBeenCalled()
 })
 
 it('로그인 후 메모리를 초기화해도 세션을 복구하고 로그아웃한다', async () => {
-  const response = (accessToken: string) => HttpResponse.json({ accessToken, role: 'ADMIN' })
+  const response = (accessToken: string) =>
+    HttpResponse.json({ status: 'ACTIVE', accessToken, role: 'ADMIN' })
   const end = vi.fn()
   server.use(
     http.post('*/api/auth/login', async ({ request }) => {
-      expect(await request.json()).toEqual({ loginId: 'demo', password: 'sample' })
+      expect(await request.json()).toEqual({ email: 'demo@example.org', password: 'sample' })
       return response('first')
     }),
     http.post('*/api/auth/refresh', () => response('second')),
@@ -68,7 +69,7 @@ it('조사관 로그인 후 로그아웃이 403이면 세션을 유지하고 재
   const refresh = vi.fn()
   server.use(
     http.post('*/api/auth/login', () =>
-      HttpResponse.json({ accessToken: 'token', role: 'INVESTIGATOR' }),
+      HttpResponse.json({ status: 'ACTIVE', accessToken: 'token', role: 'INVESTIGATOR' }),
     ),
     http.post('*/api/auth/logout', () => new HttpResponse(null, { status: 403 })),
     http.post('*/api/auth/refresh', () => {
@@ -88,7 +89,9 @@ it('조사관 로그인 후 로그아웃이 403이면 세션을 유지하고 재
 
 it('유효하지 않은 세션 응답으로 보호 화면에 진입하지 않는다', async () => {
   server.use(
-    http.post('*/api/auth/login', () => HttpResponse.json({ accessToken: '  ', role: 'ADMIN' })),
+    http.post('*/api/auth/login', () =>
+      HttpResponse.json({ status: 'ACTIVE', accessToken: '  ', role: 'ADMIN' }),
+    ),
   )
   const router = submit()
   expect(await screen.findByRole('alert')).toHaveTextContent('로그인할 수 없습니다')
@@ -104,7 +107,7 @@ it('여러 필드의 오류와 문의 번호를 함께 표시한다', async () =
           code: 'INVALID_INPUT',
           message: '입력값 확인',
           errors: [
-            { field: 'loginId', reason: '아이디 오류' },
+            { field: 'email', reason: '이메일 오류' },
             { field: 'password', reason: '비밀번호 오류' },
           ],
           traceId: 'abc',
@@ -114,7 +117,25 @@ it('여러 필드의 오류와 문의 번호를 함께 표시한다', async () =
     ),
   )
   submit()
-  expect(await screen.findByText('아이디 오류')).toBeVisible()
+  expect(await screen.findByText('이메일 오류')).toBeVisible()
   expect(screen.getByText('비밀번호 오류')).toBeVisible()
   expect(screen.getByText(/문의 번호 abc/)).toBeVisible()
+})
+
+it.each([
+  ['PENDING', '승인 대기'],
+  ['REJECTED', '가입 반려'],
+  ['SUSPENDED', '계정 정지'],
+])('%s 회원에게 상태 안내와 로그아웃만 표시한다', async (status, title) => {
+  server.use(
+    http.post('*/api/auth/login', () =>
+      HttpResponse.json({ accessToken: 'sample', role: 'ADMIN', status }),
+    ),
+  )
+  const router = submit()
+  expect(await screen.findByText(title)).toBeVisible()
+  await router.navigate('/admin')
+  await waitFor(() => expect(router.state.location.pathname).toBe('/account/status'))
+  expect(screen.queryByText('관리자 화면')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '로그아웃' })).toBeVisible()
 })

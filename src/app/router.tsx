@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router-dom'
 
 import { ROUTES } from '@/constants/routes'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
+import { AccountStatusPage } from '@/pages/AccountStatusPage'
 import { AdminPage } from '@/pages/AdminPage'
 import { HomePage } from '@/pages/HomePage'
 import { InvestigatorPage } from '@/pages/InvestigatorPage'
@@ -15,6 +16,7 @@ export const routes: RouteObject[] = [
   {
     errorElement: <RouteErrorPage />,
     children: [
+      { path: ROUTES.accountStatus, element: <AccountStatusPage /> },
       {
         path: ROUTES.home,
         element: <HomePage />,

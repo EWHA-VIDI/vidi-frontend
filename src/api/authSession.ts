@@ -1,7 +1,12 @@
 import axios from 'axios'
 import { z } from 'zod'
 
-import { type AuthSession, AuthSessionRole, type LoginRequest } from '@/api/generated/model'
+import {
+  type AuthSessionResponse,
+  AuthSessionResponseRole,
+  AuthSessionResponseStatus,
+  type LoginRequest,
+} from '@/api/generated/model'
 import { queryClient } from '@/api/queryClient'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -16,7 +21,8 @@ const authClient = axios.create({
 
 const sessionSchema = z.object({
   accessToken: z.string().trim().min(1),
-  role: z.enum(AuthSessionRole),
+  role: z.enum(AuthSessionResponseRole),
+  status: z.enum(AuthSessionResponseStatus),
 })
 
 function clearSession() {
@@ -40,9 +46,10 @@ async function requestRefresh() {
   // 요청 중 로그인 또는 로그아웃한 경우 이전 세션의 응답을 무시한다.
   const session = useAuthStore.getState()
   try {
-    const { accessToken, role } = await requestSession(REFRESH_PATH)
+    const { accessToken, role, status } = await requestSession(REFRESH_PATH)
     if (useAuthStore.getState() !== session) return null
-    session.setSession(accessToken, role)
+    if (session.status !== status || session.role !== role) queryClient.clear()
+    session.renewSession(accessToken, role, status)
     return accessToken
   } catch {
     if (useAuthStore.getState() === session) clearSession()
@@ -56,15 +63,15 @@ export async function restoreSession() {
 }
 
 async function requestSession(path: string, body?: LoginRequest) {
-  const { data } = await authClient.post<AuthSession>(path, body)
+  const { data } = await authClient.post<AuthSessionResponse>(path, body)
   return sessionSchema.parse(data)
 }
 
 export async function login(body: LoginRequest) {
   const session = await requestSession('/api/auth/login', body)
   queryClient.clear()
-  useAuthStore.getState().setSession(session.accessToken, session.role)
-  return session.role
+  useAuthStore.getState().setSession(session.accessToken, session.role, session.status)
+  return session
 }
 
 let loggingOut = false

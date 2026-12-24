@@ -5,10 +5,10 @@
  * OpenAPI spec version: 0.1
  */
 
-export type AuthSessionRole = typeof AuthSessionRole[keyof typeof AuthSessionRole];
+export type AuthSessionResponseRole = typeof AuthSessionResponseRole[keyof typeof AuthSessionResponseRole];
 
 
-export const AuthSessionRole = {
+export const AuthSessionResponseRole = {
   ADMIN: 'ADMIN',
   INVESTIGATOR: 'INVESTIGATOR',
 } as const;
