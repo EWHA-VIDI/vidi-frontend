@@ -1,5 +1,5 @@
 import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios'
-import { isAxiosError } from 'axios'
+import { CanceledError, isAxiosError } from 'axios'
 
 import { AUTH_PATH_PREFIX, refreshAccessToken } from '@/api/authSession'
 import { useAuthStore } from '@/stores/authStore'
@@ -17,7 +17,7 @@ export function setupAuthInterceptors(instance: AxiosInstance) {
 
   // 401이면 refresh 후 원래 요청을 한 번만 다시 보냄
   // refresh가 실패하면 refreshAccessToken이 세션을 지우고, ProtectedRoute가 로그인 화면으로 보냄
-  // 로그인 실패가 refresh를 부르거나 기존 세션을 지우지 않도록 /auth 경로의 401은 제외함
+  // 로그인 실패가 refresh를 부르거나 기존 세션을 지우지 않도록 /api/auth 경로의 401은 제외함
   instance.interceptors.response.use(undefined, async (error: unknown) => {
     if (!isAxiosError(error) || error.response?.status !== 401 || !error.config) {
       return Promise.reject(error)
@@ -35,7 +35,14 @@ export function setupAuthInterceptors(instance: AxiosInstance) {
       return instance.request(config)
     }
 
+    // 로그아웃 전에 보낸 요청의 401이 늦게 도착하면 refresh로 세션을 되살리지 않음
+    if (!currentToken && sentAuthorization) return Promise.reject(error)
+
     const accessToken = await refreshAccessToken()
+    // refresh를 기다리는 동안 취소된 요청은 401이 아니라 취소 에러로 끝냄
+    if (config.signal?.aborted) {
+      return Promise.reject(new CanceledError(undefined, undefined, config))
+    }
     if (!accessToken) return Promise.reject(error)
 
     // 다시 보낼 때 요청 인터셉터가 새 access token을 붙임

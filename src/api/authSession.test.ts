@@ -31,6 +31,14 @@ it('refresh에 실패하면 세션을 지우고 null을 돌려준다', async () 
   expect(useAuthStore.getState()).toMatchObject({ accessToken: null, isInitialized: true })
 })
 
+it('refresh 응답에 access token이 없으면 세션을 지우고 null을 돌려준다', async () => {
+  useAuthStore.getState().setSession('old-token', 'ADMIN')
+  server.use(http.post('*/api/auth/refresh', () => HttpResponse.json({})))
+
+  await expect(refreshAccessToken()).resolves.toBeNull()
+  expect(useAuthStore.getState()).toMatchObject({ accessToken: null, role: null })
+})
+
 it('동시에 호출해도 refresh 요청은 한 번만 보낸다', async () => {
   let requestCount = 0
   server.use(
@@ -72,3 +80,32 @@ it('refresh 응답 전에 로그아웃하면 늦게 온 응답으로 세션을 �
   await expect(refreshing).resolves.toBeNull()
   expect(useAuthStore.getState()).toMatchObject({ accessToken: null, role: null })
 })
+
+it.each([
+  { result: '성공', status: 200 },
+  { result: '실패', status: 401 },
+])(
+  'refresh 응답 전에 다시 로그인하면 refresh가 $result해도 새 세션을 유지한다',
+  async ({ status }) => {
+    useAuthStore.getState().setSession('old-token', 'ADMIN')
+    let respond: () => void = () => {}
+    const responded = new Promise<void>((resolve) => (respond = resolve))
+    server.use(
+      http.post('*/api/auth/refresh', async () => {
+        await responded
+        return HttpResponse.json({ accessToken: 'new-token', role: 'ADMIN' }, { status })
+      }),
+    )
+
+    const refreshing = refreshAccessToken()
+    useAuthStore.getState().clearSession()
+    useAuthStore.getState().setSession('other-token', 'INVESTIGATOR')
+    respond()
+
+    await expect(refreshing).resolves.toBeNull()
+    expect(useAuthStore.getState()).toMatchObject({
+      accessToken: 'other-token',
+      role: 'INVESTIGATOR',
+    })
+  },
+)

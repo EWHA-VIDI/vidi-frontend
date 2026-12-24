@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: ko-KR
+tone_instructions: '한국어로 간결하게 리뷰하고, 지적에는 근거가 되는 AGENTS.md 또는 docs/rules 파일을 함께 적는다.'
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  sequence_diagrams: false
+  poem: false
+  in_progress_fortune: false
+  auto_approvals:
+    enabled: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - '^develop$'
+      - '^main$'
+      - '^release/.*$'
+  path_filters:
+    - '!dist/**'
+    - '!coverage/**'
+    - '!package-lock.json'
+    - '!src/api/generated/**'
+  path_instructions:
+    - path: 'src/**/*.{ts,tsx}'
+      instructions: >-
+        docs/rules/02-typescript.md, 13-state.md, 20-folder-structure.md 기준으로 리뷰한다.
+        pages → features → 공통 폴더 import 방향, feature 간 직접 import 금지, named export,
+        서버 상태의 Zustand·useState 복사 금지, 인증 토큰의 브라우저 저장소 저장 금지를 확인한다.
+        ESLint와 Prettier가 잡는 포맷·import 정렬은 지적하지 않는다.
+    - path: 'src/{api,features,hooks,lib}/**/*.{ts,tsx}'
+      instructions: >-
+        docs/rules/10-api-contract.md, 11-api-query.md, 12-error-handling.md 기준으로 리뷰한다.
+        apiClient와 orval 생성 코드 사용, 생성된 Query key 함수 사용, code 기준 에러 분기,
+        인터셉터와 화면의 에러 중복 표시, traceId 표시 기준을 확인한다.
+    - path: 'src/{components,pages,features}/**/*.tsx'
+      instructions: >-
+        docs/rules/20-component-structure.md 기준으로 리뷰한다.
+        공통 컴포넌트 재사용과 접근성(label, 키보드 조작, aria 속성)을 확인한다.
+    - path: 'src/**/*.test.{ts,tsx}'
+      instructions: '정상 흐름과 실패 흐름을 검증하는지, 구현 세부가 아니라 사용자에게 보이는 동작을 확인하는지 리뷰한다.'
+    - path: '{.env.example,vite.config.ts,orval.config.ts,config/**}'
+      instructions: >-
+        docs/rules/01-lint-format.md 기준으로 확인하고 비밀값이 커밋되거나 VITE_ 환경변수에 들어가지 않았는지 본다.
+    - path: 'docs/rules/**'
+      instructions: >-
+        규칙 파일 변경이다. AGENTS.md의 규칙 파일 목록·담당자와 맞는지, 공통 규칙의 두 레포 동시 PR 원칙을 지켰는지 확인한다.
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - 'AGENTS.md'
+      - 'docs/git-convention.md'
+      - files: 'docs/rules/02-typescript.md, docs/rules/1*.md, docs/rules/2*.md'
+        applyTo: 'src/**/*.{ts,tsx}, docs/rules/**'
+      - files: 'docs/rules/01-lint-format.md'
+        applyTo: 'src/**/*.{ts,tsx}, .env.example, *.config.{ts,js}, config/**, package.json, tsconfig*.json, .husky/*, .github/workflows/*.yml, docs/rules/**'
