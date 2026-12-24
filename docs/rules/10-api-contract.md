@@ -61,7 +61,7 @@ export type ApiError = {
 | 409  | 중복, 현재 상태와 충돌        |
 | 500  | 처리하지 못한 서버 오류       |
 
-실제 에러 코드 목록은 이 문서에 옮겨 적지 않는다. BE의 `CommonErrorCode`와 도메인별 `ErrorCode` enum을 기준으로 한다.
+실제 에러 코드 목록은 이 문서에 옮겨 적지 않는다. BE의 `global/error/ErrorCode` enum을 기준으로 한다.
 
 ## enum 값
 

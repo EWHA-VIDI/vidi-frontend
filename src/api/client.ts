@@ -1,5 +1,6 @@
 import axios, { AxiosError } from 'axios'
 
+import { setupAuthInterceptors } from '@/api/authInterceptors'
 import { ApiRequestError, getApiError } from '@/lib/apiError'
 
 const DEFAULT_TIMEOUT_MS = 10_000
@@ -15,7 +16,6 @@ export const apiClient = axios.create({
   },
 })
 
-// TODO(VIDI-25): 요청 인터셉터에서 accessToken 첨부, 응답 인터셉터에서 401 refresh 후 재시도
 // TODO: 응답 인터셉터에 네트워크 오류·5xx 전역 토스트 연결
 
 export function toApiRequestError(error: unknown): ApiRequestError {
@@ -38,6 +38,9 @@ export function toApiRequestError(error: unknown): ApiRequestError {
 
   return new ApiRequestError(UNKNOWN_ERROR_MESSAGE, { status, cause: error })
 }
+
+// 401 처리는 axios 원본 에러가 필요하므로 에러 변환보다 먼저 연결함
+setupAuthInterceptors(apiClient)
 
 apiClient.interceptors.response.use(undefined, (error: unknown) =>
   Promise.reject(axios.isCancel(error) ? error : toApiRequestError(error)),
