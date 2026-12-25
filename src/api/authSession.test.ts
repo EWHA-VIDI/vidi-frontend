@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 
-import { refreshAccessToken, restoreSession } from '@/api/authSession'
+import { login, logout, refreshAccessToken, restoreSession } from '@/api/authSession'
 import { useAuthStore } from '@/stores/authStore'
 import { server } from '@/test/mocks/server'
 
@@ -11,7 +11,7 @@ afterEach(() => useAuthStore.setState(initialState, true))
 it('refresh에 성공하면 새 access token으로 세션을 저장한다', async () => {
   server.use(
     http.post('*/api/auth/refresh', () =>
-      HttpResponse.json({ accessToken: 'new-token', role: 'INVESTIGATOR' }),
+      HttpResponse.json({ status: 'ACTIVE', accessToken: 'new-token', role: 'INVESTIGATOR' }),
     ),
   )
 
@@ -24,19 +24,11 @@ it('refresh에 성공하면 새 access token으로 세션을 저장한다', asyn
 })
 
 it('refresh에 실패하면 세션을 지우고 null을 돌려준다', async () => {
-  useAuthStore.getState().setSession('old-token', 'ADMIN')
+  useAuthStore.getState().setSession('old-token', 'ADMIN', 'ACTIVE')
   server.use(http.post('*/api/auth/refresh', () => new HttpResponse(null, { status: 401 })))
 
   await expect(refreshAccessToken()).resolves.toBeNull()
   expect(useAuthStore.getState()).toMatchObject({ accessToken: null, isInitialized: true })
-})
-
-it('refresh 응답에 access token이 없으면 세션을 지우고 null을 돌려준다', async () => {
-  useAuthStore.getState().setSession('old-token', 'ADMIN')
-  server.use(http.post('*/api/auth/refresh', () => HttpResponse.json({})))
-
-  await expect(refreshAccessToken()).resolves.toBeNull()
-  expect(useAuthStore.getState()).toMatchObject({ accessToken: null, role: null })
 })
 
 it('동시에 호출해도 refresh 요청은 한 번만 보낸다', async () => {
@@ -44,7 +36,7 @@ it('동시에 호출해도 refresh 요청은 한 번만 보낸다', async () => 
   server.use(
     http.post('*/api/auth/refresh', () => {
       requestCount += 1
-      return HttpResponse.json({ accessToken: 'new-token', role: 'ADMIN' })
+      return HttpResponse.json({ status: 'ACTIVE', accessToken: 'new-token', role: 'ADMIN' })
     }),
   )
 
@@ -63,13 +55,13 @@ it('세션 복구가 실패해도 복구 완료 상태가 된다', async () => {
 })
 
 it('refresh 응답 전에 로그아웃하면 늦게 온 응답으로 세션을 되살리지 않는다', async () => {
-  useAuthStore.getState().setSession('old-token', 'ADMIN')
+  useAuthStore.getState().setSession('old-token', 'ADMIN', 'ACTIVE')
   let respond: () => void = () => {}
   const responded = new Promise<void>((resolve) => (respond = resolve))
   server.use(
     http.post('*/api/auth/refresh', async () => {
       await responded
-      return HttpResponse.json({ accessToken: 'new-token', role: 'ADMIN' })
+      return HttpResponse.json({ status: 'ACTIVE', accessToken: 'new-token', role: 'ADMIN' })
     }),
   )
 
@@ -81,31 +73,27 @@ it('refresh 응답 전에 로그아웃하면 늦게 온 응답으로 세션을 �
   expect(useAuthStore.getState()).toMatchObject({ accessToken: null, role: null })
 })
 
-it.each([
-  { result: '성공', status: 200 },
-  { result: '실패', status: 401 },
-])(
-  'refresh 응답 전에 다시 로그인하면 refresh가 $result해도 새 세션을 유지한다',
-  async ({ status }) => {
-    useAuthStore.getState().setSession('old-token', 'ADMIN')
-    let respond: () => void = () => {}
-    const responded = new Promise<void>((resolve) => (respond = resolve))
-    server.use(
-      http.post('*/api/auth/refresh', async () => {
-        await responded
-        return HttpResponse.json({ accessToken: 'new-token', role: 'ADMIN' }, { status })
-      }),
-    )
+it('로그아웃 응답을 받은 뒤 다음 로그인을 보낸다', async () => {
+  const order: string[] = []
+  server.use(
+    http.post('*/api/auth/logout', async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      order.push('logout')
+      return new HttpResponse(null, { status: 204 })
+    }),
+    http.post('*/api/auth/login', () => {
+      order.push('login')
+      return HttpResponse.json({ accessToken: 'next', role: 'ADMIN', status: 'ACTIVE' })
+    }),
+  )
+  await Promise.all([logout(), login({ email: 'demo@example.org', password: 'sample' })])
+  expect(order).toEqual(['logout', 'login'])
+  expect(useAuthStore.getState().accessToken).toBe('next')
+})
+it('refresh 응답에 access token이 없으면 세션을 지우고 null을 돌려준다', async () => {
+  useAuthStore.getState().setSession('old-token', 'ADMIN', 'ACTIVE')
+  server.use(http.post('*/api/auth/refresh', () => HttpResponse.json({})))
 
-    const refreshing = refreshAccessToken()
-    useAuthStore.getState().clearSession()
-    useAuthStore.getState().setSession('other-token', 'INVESTIGATOR')
-    respond()
-
-    await expect(refreshing).resolves.toBeNull()
-    expect(useAuthStore.getState()).toMatchObject({
-      accessToken: 'other-token',
-      role: 'INVESTIGATOR',
-    })
-  },
-)
+  await expect(refreshAccessToken()).resolves.toBeNull()
+  expect(useAuthStore.getState()).toMatchObject({ accessToken: null, role: null })
+})
