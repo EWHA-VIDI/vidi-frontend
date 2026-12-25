@@ -16,7 +16,10 @@ const notices = {
 } as const
 
 export function AccountStatusPage() {
-  const { isInitialized, role, status, accessToken } = useAuthStore()
+  const isInitialized = useAuthStore((state) => state.isInitialized)
+  const role = useAuthStore((state) => state.role)
+  const status = useAuthStore((state) => state.status)
+  const accessToken = useAuthStore((state) => state.accessToken)
   if (!isInitialized) return null
   if (!accessToken || !role || !status) return <Navigate replace to={ROUTES.login} />
   if (status === 'ACTIVE') return <Navigate replace to={getRoleDestination(role, ROUTES.home)} />

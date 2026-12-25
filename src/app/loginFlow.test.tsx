@@ -24,7 +24,7 @@ it('로그인 실패 메시지를 표시하고 갱신하지 않는다', async ()
   server.use(
     http.post('*/api/auth/login', () =>
       HttpResponse.json(
-        { code: 'UNAUTHORIZED', errors: [], traceId: 'abc', message: '이메일를 확인해 주세요.' },
+        { code: 'UNAUTHORIZED', errors: [], traceId: 'abc', message: '이메일을 확인해 주세요.' },
         { status: 401 },
       ),
     ),
@@ -34,7 +34,7 @@ it('로그인 실패 메시지를 표시하고 갱신하지 않는다', async ()
     }),
   )
   submit()
-  expect(await screen.findByRole('alert')).toHaveTextContent('이메일를 확인해 주세요.')
+  expect(await screen.findByRole('alert')).toHaveTextContent('이메일을 확인해 주세요.')
   expect(refresh).not.toHaveBeenCalled()
 })
 
@@ -71,7 +71,12 @@ it('조사관 로그인 후 로그아웃이 403이면 세션을 유지하고 재
     http.post('*/api/auth/login', () =>
       HttpResponse.json({ status: 'ACTIVE', accessToken: 'token', role: 'INVESTIGATOR' }),
     ),
-    http.post('*/api/auth/logout', () => new HttpResponse(null, { status: 403 })),
+    http.post('*/api/auth/logout', () =>
+      HttpResponse.json(
+        { code: 'FORBIDDEN', message: '접근 불가', traceId: 'private', errors: [] },
+        { status: 403 },
+      ),
+    ),
     http.post('*/api/auth/refresh', () => {
       refresh()
       return new HttpResponse(null, { status: 401 })
@@ -80,7 +85,8 @@ it('조사관 로그인 후 로그아웃이 403이면 세션을 유지하고 재
   const router = submit()
   const button = await screen.findByRole('button', { name: '로그아웃' })
   fireEvent.click(button)
-  expect(await screen.findByRole('alert')).toHaveTextContent('로그아웃하지 못했습니다')
+  expect(await screen.findByRole('alert')).toHaveTextContent('접근 불가')
+  expect(screen.queryByText(/문의 번호/)).not.toBeInTheDocument()
   expect(router.state.location.pathname).toBe('/investigator')
   expect(useAuthStore.getState().accessToken).toBe('token')
   expect(button).toBeEnabled()
@@ -99,13 +105,13 @@ it('유효하지 않은 세션 응답으로 보호 화면에 진입하지 않는
   expect(useAuthStore.getState().accessToken).toBeNull()
 })
 
-it('여러 필드의 오류와 문의 번호를 함께 표시한다', async () => {
+it('400 메시지가 비어도 필드 오류를 표시하고 문의 번호는 숨긴다', async () => {
   server.use(
     http.post('*/api/auth/login', () =>
       HttpResponse.json(
         {
           code: 'INVALID_INPUT',
-          message: '입력값 확인',
+          message: '',
           errors: [
             { field: 'email', reason: '이메일 오류' },
             { field: 'password', reason: '비밀번호 오류' },
@@ -119,7 +125,7 @@ it('여러 필드의 오류와 문의 번호를 함께 표시한다', async () =
   submit()
   expect(await screen.findByText('이메일 오류')).toBeVisible()
   expect(screen.getByText('비밀번호 오류')).toBeVisible()
-  expect(screen.getByText(/문의 번호 abc/)).toBeVisible()
+  expect(screen.queryByText(/문의 번호/)).not.toBeInTheDocument()
 })
 
 it.each([
@@ -138,4 +144,23 @@ it.each([
   await waitFor(() => expect(router.state.location.pathname).toBe('/account/status'))
   expect(screen.queryByText('관리자 화면')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: '로그아웃' })).toBeVisible()
+})
+
+it.each(['login', 'logout'])('%s 500 메시지가 비어도 문의 번호를 표시한다', async (action) => {
+  server.use(
+    http.post('*/api/auth/login', () =>
+      HttpResponse.json({ accessToken: 'sample', role: 'ADMIN', status: 'ACTIVE' }),
+    ),
+  )
+  server.use(
+    http.post('*/api/auth/' + action, () =>
+      HttpResponse.json(
+        { code: 'INTERNAL_ERROR', message: ' ', errors: [], traceId: 'abc' },
+        { status: 500 },
+      ),
+    ),
+  )
+  submit()
+  if (action === 'logout') fireEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('문의 번호 abc')
 })

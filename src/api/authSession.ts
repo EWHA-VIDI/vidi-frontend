@@ -35,11 +35,23 @@ let refreshPromise: Promise<string | null> | null = null
 // refresh 요청을 보내 새 access token으로 세션을 갱신함. 실패하면 세션을 지우고 null을 돌려줌
 // 여러 요청이 동시에 401을 받아도 refresh 요청은 한 번만 보냄
 export function refreshAccessToken(): Promise<string | null> {
-  if (loggingOut) return Promise.resolve(null)
+  if (logoutPromise) return Promise.resolve(null)
   refreshPromise ??= requestRefresh().finally(() => {
     refreshPromise = null
   })
   return refreshPromise
+}
+
+// BE는 로그인마다 sub를 새로 발급한다. 권한 판단이 아닌 재시도 전 세션 비교에만 사용한다.
+function sessionSubject(token: string) {
+  const payload = token.split('.')[1]
+  if (!payload) return null
+  try {
+    const data: unknown = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')))
+    return z.object({ sub: z.string().trim().min(1) }).safeParse(data).data?.sub ?? null
+  } catch {
+    return null
+  }
 }
 
 async function requestRefresh() {
@@ -48,6 +60,15 @@ async function requestRefresh() {
   try {
     const { accessToken, role, status } = await requestSession(REFRESH_PATH)
     if (useAuthStore.getState() !== session) return null
+    if (session.accessToken) {
+      const previous = sessionSubject(session.accessToken)
+      // 다른 탭에서 로그인했거나 같은 세션인지 확인할 수 없으면 이전 요청을 재전송하지 않는다.
+      if (!previous || previous !== sessionSubject(accessToken)) {
+        queryClient.clear()
+        session.setSession(accessToken, role, status)
+        return null
+      }
+    }
     if (session.status !== status || session.role !== role) queryClient.clear()
     session.renewSession(accessToken, role, status)
     return accessToken
@@ -68,20 +89,24 @@ async function requestSession(path: string, body?: LoginRequest) {
 }
 
 export async function login(body: LoginRequest) {
+  if (logoutPromise) await logoutPromise.catch(() => undefined)
   const session = await requestSession('/api/auth/login', body)
   queryClient.clear()
   useAuthStore.getState().setSession(session.accessToken, session.role, session.status)
   return session
 }
 
-let loggingOut = false
-export async function logout() {
-  loggingOut = true
-  try {
-    await refreshPromise
-    await authClient.post('/api/auth/logout')
-    clearSession()
-  } finally {
-    loggingOut = false
-  }
+let logoutPromise: Promise<void> | null = null
+
+export function logout() {
+  logoutPromise ??= requestLogout().finally(() => {
+    logoutPromise = null
+  })
+  return logoutPromise
+}
+
+async function requestLogout() {
+  await refreshPromise
+  await authClient.post('/api/auth/logout')
+  clearSession()
 }

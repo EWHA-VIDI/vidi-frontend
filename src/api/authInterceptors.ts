@@ -46,6 +46,9 @@ export function setupAuthInterceptors(instance: AxiosInstance) {
     }
 
     const accessToken = await refreshAccessToken()
+    if (config.signal?.aborted) {
+      return Promise.reject(new axios.CanceledError(undefined, undefined, config))
+    }
     if (!accessToken) return Promise.reject(error)
 
     // 다시 보낼 때 요청 인터셉터가 새 access token을 붙임

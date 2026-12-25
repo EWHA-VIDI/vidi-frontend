@@ -11,7 +11,7 @@ export function getLoginRedirectPath(state: unknown): string {
   if (!URL.canParse(from, window.location.origin)) return ROUTES.home
   const url = new URL(from, window.location.origin)
   if (url.origin !== window.location.origin) return ROUTES.home
-  if (url.pathname === ROUTES.login) return ROUTES.home
+  if (url.pathname.toLowerCase() === ROUTES.login) return ROUTES.home
 
   return `${url.pathname}${url.search}${url.hash}`
 }
@@ -22,6 +22,6 @@ export function useLoginRedirectPath() {
 
 export function getRoleDestination(role: UserRole, from: string) {
   const home = role === 'ADMIN' ? ROUTES.admin : ROUTES.investigator
-  const path = from.split(/[?#]/)[0]
+  const path = from.split(/[?#]/)[0]?.toLowerCase()
   return path === home || path?.startsWith(home + '/') ? from : home
 }

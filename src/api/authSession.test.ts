@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 
-import { refreshAccessToken, restoreSession } from '@/api/authSession'
+import { login, logout, refreshAccessToken, restoreSession } from '@/api/authSession'
 import { useAuthStore } from '@/stores/authStore'
 import { server } from '@/test/mocks/server'
 
@@ -70,5 +70,30 @@ it('refresh 응답 전에 로그아웃하면 늦게 온 응답으로 세션을 �
   respond()
 
   await expect(refreshing).resolves.toBeNull()
+  expect(useAuthStore.getState()).toMatchObject({ accessToken: null, role: null })
+})
+
+it('로그아웃 응답을 받은 뒤 다음 로그인을 보낸다', async () => {
+  const order: string[] = []
+  server.use(
+    http.post('*/api/auth/logout', async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      order.push('logout')
+      return new HttpResponse(null, { status: 204 })
+    }),
+    http.post('*/api/auth/login', () => {
+      order.push('login')
+      return HttpResponse.json({ accessToken: 'next', role: 'ADMIN', status: 'ACTIVE' })
+    }),
+  )
+  await Promise.all([logout(), login({ email: 'demo@example.org', password: 'sample' })])
+  expect(order).toEqual(['logout', 'login'])
+  expect(useAuthStore.getState().accessToken).toBe('next')
+})
+it('refresh 응답에 access token이 없으면 세션을 지우고 null을 돌려준다', async () => {
+  useAuthStore.getState().setSession('old-token', 'ADMIN', 'ACTIVE')
+  server.use(http.post('*/api/auth/refresh', () => HttpResponse.json({})))
+
+  await expect(refreshAccessToken()).resolves.toBeNull()
   expect(useAuthStore.getState()).toMatchObject({ accessToken: null, role: null })
 })

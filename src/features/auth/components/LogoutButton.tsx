@@ -1,17 +1,18 @@
 import { useState } from 'react'
 
 import { logout } from '@/api/authSession'
+import { getAuthError } from '@/features/auth/api/authError'
 
 export function LogoutButton() {
   const [pending, setPending] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failure, setFailure] = useState<ReturnType<typeof getAuthError>>()
   async function handleLogout() {
     setPending(true)
-    setFailed(false)
+    setFailure(undefined)
     try {
       await logout()
-    } catch {
-      setFailed(true)
+    } catch (error) {
+      setFailure(getAuthError(error, '로그아웃하지 못했습니다. 다시 시도해 주세요.'))
     } finally {
       setPending(false)
     }
@@ -26,9 +27,10 @@ export function LogoutButton() {
       >
         {pending ? '로그아웃 중…' : '로그아웃'}
       </button>
-      {failed && (
+      {failure && (
         <p className="mt-3 text-danger" role="alert">
-          로그아웃하지 못했습니다. 다시 시도해 주세요.
+          {failure.message}
+          {failure.traceId && <small className="block">문의 번호 {failure.traceId}</small>}
         </p>
       )}
     </div>

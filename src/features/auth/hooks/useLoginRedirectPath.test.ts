@@ -37,3 +37,6 @@ it('권한에 맞는 경로만 쿼리와 해시를 보존한다', () => {
   expect(getRoleDestination('ADMIN', '/admin-other')).toBe('/admin')
   expect(getLoginRedirectPath({ from: '//[' })).toBe('/')
 })
+it('대소문자가 달라도 원래 경로를 보존한다', () => {
+  expect(getRoleDestination('ADMIN', '/ADMIN?tab=A#B')).toBe('/ADMIN?tab=A#B')
+})

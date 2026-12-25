@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { login } from '@/api/authSession'
 import { ROUTES } from '@/constants/routes'
-import { getLoginError } from '@/features/auth/api/loginError'
+import { getAuthError } from '@/features/auth/api/authError'
 import {
   getRoleDestination,
   useLoginRedirectPath,
@@ -30,11 +30,12 @@ export function LoginPage() {
         replace: true,
       })
     } catch (error) {
-      const failure = getLoginError(error)
+      const failure = getAuthError(error, '로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.')
       for (const { field, reason } of failure.errors) {
         if (field === 'email' || field === 'password') setError(field, { message: reason })
       }
-      setError('root', { message: failure.message })
+      setError('root.server', { message: failure.message })
+      if (failure.traceId) setError('root.traceId', { message: failure.traceId })
     }
   }
 
@@ -77,7 +78,10 @@ export function LoginPage() {
           ))}
           {errors.root && (
             <p role="alert" className="mb-4 rounded-lg bg-danger-soft p-3 text-sm text-danger">
-              {errors.root.message}
+              {errors.root.server?.message}
+              {errors.root.traceId?.message && (
+                <small className="block">문의 번호 {errors.root.traceId?.message}</small>
+              )}
             </p>
           )}
           <button
