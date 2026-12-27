@@ -13,3 +13,10 @@ npm run test:conventions
 Frontend CI에서 회귀 검사를 실행하고 PR Title은 현재 PR 제목만 검사한다.
 commit-msg 훅은 같은 validator를 사용해 형식이 틀린 커밋 메시지를 차단한다.
 현재 커밋의 CI와 제목 검사는 모두 통과해야 병합한다.
+
+## 배포
+
+main에 push되어 Frontend CI가 통과하면 Frontend Deploy가 이미지를 ECR `vidi-frontend`에 커밋 SHA 태그로 올리고 운영 서버에 배포한다.
+운영 EC2가 ARM(t4g)이라 ARM 러너에서 빌드한다. 서버의 compose 파일과 배포 스크립트는 [vidi-infra](https://github.com/EWHA-VIDI/vidi-infra)의 `deploy/`에 있다.
+production Environment의 `AWS_DEPLOY_ROLE_ARN` 변수가 있어야 하고, Environment는 배포 브랜치를 main으로 제한한다.
+롤백은 Frontend Deploy를 main에서 수동 실행하고 되돌릴 main 커밋 SHA를 넣는다.
