@@ -18,5 +18,5 @@ commit-msg 훅은 같은 validator를 사용해 형식이 틀린 커밋 메시�
 
 main에 push되면 Frontend Deploy가 Frontend CI를 다시 실행하고, 통과하면 [vidi-infra](https://github.com/EWHA-VIDI/vidi-infra)의 배포 workflow(`deploy-service.yml`)를 `@main`으로 부른다.
 이미지를 ARM 러너에서 빌드해 ECR `vidi-frontend`에 커밋 SHA 태그로 올리고 운영 서버에 배포한다. 배포 로직과 서버 설정은 vidi-infra에서 관리한다.
-production Environment의 secret `AWS_ACCOUNT_ID`가 있어야 하고, Environment는 배포 브랜치를 main으로 제한한다.
-롤백은 Frontend Deploy를 main에서 수동 실행하고 되돌릴 main 커밋 SHA를 넣는다.
+org secret `AWS_ACCOUNT_ID`와 production Environment(배포 브랜치 main)가 있어야 한다.
+롤백은 Frontend Deploy를 main에서 수동 실행하고 되돌릴 main 커밋 SHA를 넣는다. CI를 통과한 커밋만 받는다.
