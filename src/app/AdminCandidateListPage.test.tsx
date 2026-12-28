@@ -1,0 +1,69 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+
+import { ROUTES } from '@/constants/routes'
+import { AdminCandidateListPage } from '@/pages/AdminCandidateListPage'
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(
+    [
+      { path: ROUTES.adminCandidates, element: <AdminCandidateListPage /> },
+      { path: ROUTES.adminCandidateDetail, element: <p>후보 상세</p> },
+    ],
+    { initialEntries: [path] },
+  )
+  render(<RouterProvider router={router} />)
+  return router
+}
+
+function productNames() {
+  return within(screen.getByRole('table'))
+    .getAllByRole('link')
+    .map((link) => link.textContent)
+}
+
+it('검토 대기 후보를 먼저, 그 안에서 점수 높은 순으로 보여 준다', () => {
+  renderAt(ROUTES.adminCandidates)
+
+  expect(productNames().slice(0, 4)).toEqual([
+    '루미에 앰플 세럼#15',
+    '벨벳 무드 립틴트#16',
+    '루미에 앰플 세럼#12',
+    '데일리핏 커버 쿠션#13',
+  ])
+})
+
+it('상태 탭을 누르면 해당 상태만 보이고 주소에 탭이 남는다', () => {
+  const router = renderAt(ROUTES.adminCandidates)
+
+  fireEvent.click(screen.getByRole('button', { name: '제외' }))
+
+  expect(screen.getByRole('button', { name: '제외' })).toHaveAttribute('aria-pressed', 'true')
+  expect(productNames()).toEqual(['아쿠아 톤업 토너#8', '수분 장벽 크림#2'])
+  expect(router.state.location.search).toBe('?tab=EXCLUDED&page=1')
+})
+
+it('행을 누르면 후보 상세로 이동한다', async () => {
+  const router = renderAt(ROUTES.adminCandidates)
+
+  fireEvent.click(screen.getByRole('link', { name: '벨벳 무드 립틴트#16' }))
+
+  expect(await screen.findByText('후보 상세')).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe('/admin/candidates/16')
+})
+
+it('페이지 버튼으로 다음 페이지를 연다', () => {
+  renderAt(ROUTES.adminCandidates)
+
+  fireEvent.click(screen.getByRole('button', { name: '다음 페이지' }))
+
+  expect(screen.getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page')
+  expect(productNames()).toEqual(['글로우 쿠션 팩트#4', '비타 C 세럼#3', '수분 장벽 크림#2'])
+})
+
+it('마지막 페이지보다 큰 page로 들어오면 마지막 페이지로 바꾼다', async () => {
+  const router = renderAt(`${ROUTES.adminCandidates}?page=999`)
+
+  expect(await screen.findByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page')
+  expect(router.state.location.search).toBe('?page=2')
+})
