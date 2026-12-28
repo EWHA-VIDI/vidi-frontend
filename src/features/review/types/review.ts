@@ -32,3 +32,11 @@ export type CandidateDetail = CandidateSummary & {
   review: { comment: string; reviewerName: string; reviewedAt: string } | null
   feedbacks: readonly CandidateFeedback[]
 }
+
+export type ReviewHistoryItem = {
+  candidateId: number
+  productName: string
+  clusterNo: number
+  decision: Exclude<ReviewStatus, 'PENDING'>
+  reviewedAt: string
+}
