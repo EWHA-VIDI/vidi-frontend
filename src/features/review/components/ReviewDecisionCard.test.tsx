@@ -1,0 +1,102 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+
+import { ReviewDecisionCard } from '@/features/review/components/ReviewDecisionCard'
+import { ApiRequestError } from '@/lib/apiError'
+
+function renderCard(onSubmit: () => Promise<void>) {
+  render(
+    <MemoryRouter>
+      <ReviewDecisionCard candidateLabel="루미에 앰플 세럼 군집 #15" onSubmit={onSubmit} />
+    </MemoryRouter>,
+  )
+  fireEvent.change(screen.getByRole('textbox', { name: /검토 의견/ }), {
+    target: { value: '  계정 반복 패턴  ' },
+  })
+}
+
+it('확정하면 앞뒤 공백을 뺀 의견으로 한 번만 보낸다', async () => {
+  const onSubmit = vi.fn(() => Promise.resolve())
+  renderCard(onSubmit)
+
+  fireEvent.click(screen.getByRole('button', { name: '조사관에게 전달' }))
+  const confirm = within(await screen.findByRole('alertdialog')).getByRole('button', {
+    name: '전달',
+  })
+  fireEvent.click(confirm)
+  fireEvent.click(confirm)
+
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledOnce())
+  expect(onSubmit).toHaveBeenCalledWith('FORWARD', '계정 반복 패턴')
+})
+
+it('다른 관리자가 먼저 처리했으면(409) 충돌 안내와 이동 버튼을 보여 준다', async () => {
+  renderCard(() => Promise.reject(new ApiRequestError('conflict', { status: 409 })))
+
+  fireEvent.click(screen.getByRole('button', { name: '제외' }))
+  fireEvent.click(
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: '제외' }),
+  )
+
+  const dialog = await screen.findByRole('alertdialog', { name: '이미 처리된 후보입니다' })
+  expect(within(dialog).getByRole('link', { name: '탐지 후보로' })).toHaveAttribute(
+    'href',
+    '/admin/candidates',
+  )
+  expect(within(dialog).getByRole('link', { name: '검토 이력 보기' })).toHaveAttribute(
+    'href',
+    '/admin/reviews',
+  )
+})
+
+it('Esc를 누르면 확인창이 닫힌다', async () => {
+  renderCard(() => Promise.resolve())
+
+  fireEvent.click(screen.getByRole('button', { name: '조사관에게 전달' }))
+  await screen.findByRole('alertdialog')
+  fireEvent.keyDown(document, { key: 'Escape' })
+
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+})
+
+it('확인창을 연 뒤 의견을 바꿔도 검증한 의견을 보낸다', async () => {
+  const onSubmit = vi.fn(() => Promise.resolve())
+  renderCard(onSubmit)
+
+  fireEvent.click(screen.getByRole('button', { name: '조사관에게 전달' }))
+  const dialog = await screen.findByRole('alertdialog')
+  fireEvent.change(screen.getByRole('textbox', { name: /검토 의견/ }), {
+    target: { value: '   ' },
+  })
+  fireEvent.click(within(dialog).getByRole('button', { name: '전달' }))
+
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledWith('FORWARD', '계정 반복 패턴'))
+})
+
+it('충돌 안내를 닫아도 다시 전달하거나 제외할 수 없다', async () => {
+  renderCard(() => Promise.reject(new ApiRequestError('conflict', { status: 409 })))
+
+  fireEvent.click(screen.getByRole('button', { name: '조사관에게 전달' }))
+  fireEvent.click(
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: '전달' }),
+  )
+  await screen.findByRole('alertdialog', { name: '이미 처리된 후보입니다' })
+  fireEvent.keyDown(document, { key: 'Escape' })
+
+  expect(screen.getByRole('button', { name: '조사관에게 전달' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: '제외' })).toBeDisabled()
+})
+
+it('확인창에서 Tab은 확인창 안에서만 돈다', async () => {
+  renderCard(() => Promise.resolve())
+
+  fireEvent.click(screen.getByRole('button', { name: '조사관에게 전달' }))
+  const dialog = await screen.findByRole('alertdialog')
+  const [cancel, confirm] = within(dialog).getAllByRole('button')
+  expect(cancel).toHaveFocus()
+
+  fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
+  expect(confirm).toHaveFocus()
+  fireEvent.keyDown(document, { key: 'Tab' })
+  expect(cancel).toHaveFocus()
+})
