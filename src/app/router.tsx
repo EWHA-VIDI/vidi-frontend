@@ -4,6 +4,7 @@ import { createBrowserRouter } from 'react-router-dom'
 import { ROUTES } from '@/constants/routes'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
 import { AdminPage } from '@/pages/AdminPage'
+import { DevLayoutPage } from '@/pages/DevLayoutPage'
 import { DevUiPage } from '@/pages/DevUiPage'
 import { HomePage } from '@/pages/HomePage'
 import { InvestigatorPage } from '@/pages/InvestigatorPage'
@@ -46,7 +47,12 @@ export const routes: RouteObject[] = [
           },
         ],
       },
-      ...(import.meta.env.DEV ? [{ path: ROUTES.devUi, element: <DevUiPage /> }] : []),
+      ...(import.meta.env.DEV
+        ? [
+            { path: ROUTES.devUi, element: <DevUiPage /> },
+            { path: `${ROUTES.devLayout}/*`, element: <DevLayoutPage /> },
+          ]
+        : []),
       {
         path: '*',
         element: <NotFoundPage />,
