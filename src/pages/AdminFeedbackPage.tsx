@@ -1,0 +1,64 @@
+import { useCallback } from 'react'
+import { useSearchParams } from 'react-router-dom'
+
+import { EmptyState } from '@/components/feedback/EmptyState'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Button } from '@/components/ui/Button'
+import { Pagination } from '@/components/ui/Pagination'
+import { FeedbackTable } from '@/features/review/components/FeedbackTable'
+import { useFeedbackList } from '@/features/review/hooks/useFeedbackList'
+import { useClampPage } from '@/hooks/useClampPage'
+
+function parsePositiveInt(value: string | null) {
+  const parsed = Number(value)
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null
+}
+
+export function AdminFeedbackPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const page = parsePositiveInt(searchParams.get('page')) ?? 1
+  const candidateId = parsePositiveInt(searchParams.get('candidateId'))
+  const { data, isError, refetch } = useFeedbackList({ page, candidateId })
+
+  const handlePageChange = useCallback(
+    (next: number) => {
+      setSearchParams((current) => {
+        const params = new URLSearchParams(current)
+        params.set('page', String(next))
+        return params
+      })
+    },
+    [setSearchParams],
+  )
+  useClampPage(page, data.totalPages, handlePageChange)
+
+  return (
+    <>
+      <PageHeader title="피드백" />
+      <div className="flex flex-col gap-5">
+        {isError ? (
+          <EmptyState
+            isAlert
+            title="피드백을 불러오지 못했습니다"
+            description="일시적인 오류입니다. 다시 시도해 주세요."
+            action={
+              <Button variant="secondary" className="w-35" onClick={refetch}>
+                다시 시도
+              </Button>
+            }
+          />
+        ) : data.content.length === 0 ? (
+          <EmptyState
+            title="받은 피드백이 없습니다"
+            description="조사관이 후보 상세에서 의견을 보내면 여기에 표시됩니다."
+          />
+        ) : (
+          <>
+            <FeedbackTable feedbacks={data.content} />
+            <Pagination page={page} totalPages={data.totalPages} onChange={handlePageChange} />
+          </>
+        )}
+      </div>
+    </>
+  )
+}

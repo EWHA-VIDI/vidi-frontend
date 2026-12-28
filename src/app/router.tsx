@@ -7,6 +7,7 @@ import { InvestigatorLayout } from '@/features/app-shell/components/Investigator
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
 import { AdminCandidateDetailPage } from '@/pages/AdminCandidateDetailPage'
 import { AdminCandidateListPage } from '@/pages/AdminCandidateListPage'
+import { AdminFeedbackPage } from '@/pages/AdminFeedbackPage'
 import { AdminReviewHistoryPage } from '@/pages/AdminReviewHistoryPage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { DevLayoutPage } from '@/pages/DevLayoutPage'
@@ -43,7 +44,7 @@ export const routes: RouteObject[] = [
               { path: ROUTES.adminCandidates, element: <AdminCandidateListPage /> },
               { path: ROUTES.adminCandidateDetail, element: <AdminCandidateDetailPage /> },
               { path: ROUTES.adminReviews, element: <AdminReviewHistoryPage /> },
-              { path: ROUTES.adminFeedback, element: <ComingSoonPage title="피드백" /> },
+              { path: ROUTES.adminFeedback, element: <AdminFeedbackPage /> },
               { path: ROUTES.adminApplications, element: <ComingSoonPage title="가입 심사" /> },
               { path: ROUTES.adminUsers, element: <ComingSoonPage title="사용자 관리" /> },
               { path: ROUTES.adminAccessLogs, element: <ComingSoonPage title="열람 기록" /> },

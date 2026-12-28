@@ -1,0 +1,49 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+
+import { ROUTES } from '@/constants/routes'
+import { AdminFeedbackPage } from '@/pages/AdminFeedbackPage'
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(
+    [
+      { path: ROUTES.adminFeedback, element: <AdminFeedbackPage /> },
+      { path: ROUTES.adminCandidateDetail, element: <p>후보 상세</p> },
+    ],
+    { initialEntries: [path] },
+  )
+  render(<RouterProvider router={router} />)
+  return router
+}
+
+it('조사관이 보낸 의견을 최신순으로 후보·작성자·받은 날과 함께 보여 준다', () => {
+  renderAt(ROUTES.adminFeedback)
+
+  const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1)
+  expect(rows).toHaveLength(3)
+  expect(rows[0]).toHaveTextContent('같은 계정으로 묶인 근거를 찾기 어렵습니다.')
+  expect(rows[0]).toHaveTextContent('루미에 앰플 세럼 #12')
+  expect(rows[0]).toHaveTextContent('한도윤')
+  expect(rows[0]).toHaveTextContent('2026.11.06')
+})
+
+it('의견을 누르면 해당 후보 상세로 이동한다', async () => {
+  const router = renderAt(ROUTES.adminFeedback)
+
+  fireEvent.click(screen.getByRole('link', { name: /V3 영상 댓글 원문도/ }))
+
+  expect(await screen.findByText('후보 상세')).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe('/admin/candidates/13')
+})
+
+it('후보 상세에서 들어오면 그 후보의 피드백만 보여 준다', () => {
+  renderAt(`${ROUTES.adminFeedback}?candidateId=12`)
+
+  expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2)
+})
+
+it('피드백이 없는 후보면 빈 상태를 보여 준다', () => {
+  renderAt(`${ROUTES.adminFeedback}?candidateId=14`)
+
+  expect(screen.getByRole('status')).toHaveTextContent('받은 피드백이 없습니다')
+})
