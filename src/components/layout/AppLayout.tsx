@@ -11,7 +11,7 @@ export function AppLayout({ sidebar, children }: AppLayoutProps) {
   return (
     <div className="flex min-h-screen bg-surface">
       {sidebar}
-      <main className="min-w-0 flex-1 px-10 py-8">{children ?? <Outlet />}</main>
+      <main className="min-w-0 flex-1 px-16 pt-14 pb-16">{children ?? <Outlet />}</main>
     </div>
   )
 }
