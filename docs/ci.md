@@ -1,6 +1,6 @@
 # CI 검증
 
-PR마다 Frontend CI가 lint, format, typecheck, Vitest와 build를 검사한다.
+PR마다 Frontend CI가 줄바꿈(LF), lint, format, typecheck, Vitest와 build를 검사한다.
 PR Title은 별도 workflow에서 실행하며 커밋 훅과 같은 validator를 사용한다.
 제목은 `type(scope): 작업 내용 [VIDI-번호]`로 작성하고 scope는 생략할 수 있다.
 

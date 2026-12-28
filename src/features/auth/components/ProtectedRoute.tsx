@@ -12,6 +12,10 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   const location = useLocation()
   const accessToken = useAuthStore((state) => state.accessToken)
   const role = useAuthStore((state) => state.role)
+  const isInitialized = useAuthStore((state) => state.isInitialized)
+
+  // TODO(VIDI-35): 공통 로딩 컴포넌트가 생기면 null 대신 로딩 표시로 교체
+  if (!isInitialized) return null
 
   if (!accessToken || !role) {
     return (
