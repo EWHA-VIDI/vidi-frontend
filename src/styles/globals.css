@@ -1,20 +1,82 @@
 @import 'tailwindcss';
 @import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 
-/* Initial values only; the theme owner finalizes these in VIDI-33. */
-@theme {
-  --color-ink-950: #11101c;
-  --color-ink-700: #39374a;
-  --color-ink-500: #716e82;
-  --color-line: #e8e6ef;
-  --color-canvas: #f7f7fa;
-  --color-primary-700: #4824c7;
-  --color-primary-600: #6138e5;
-  --color-primary-100: #eee9ff;
-  --color-danger: #7c2020;
-  --color-danger-line: #f0caca;
-  --color-danger-soft: #fff7f7;
+/*
+ * 피그마 VIDI 파일의 `삼초컷/Color`, `VIDI/Type` 변수를 옮긴 토큰이다.
+ * 값을 바꿀 때는 피그마 변수와 함께 바꾼다.
+ * static: 클래스에서 쓰지 않은 토큰도 CSS 변수로 내보내 인라인 스타일과 차트에서 쓸 수 있게 한다.
+ */
+@theme static {
+  /* 배경 */
+  --color-canvas: #f4f4f5;
+  --color-surface: #ffffff;
+  --color-subtle: #fafafa;
+
+  /* 브랜드: 로그인·가입 화면의 브랜드 패널 */
+  --color-brand: #1f06ac;
+
+  /* 주색: 버튼, 선택 상태, 링크 */
+  --color-primary-50: #f3f0ff;
+  --color-primary-100: #e7e1fe;
+  --color-primary-200: #d3c8fc;
+  --color-primary-400: #9a85f6;
+  --color-primary-500: #7f63f4;
+  --color-primary-600: #6544e8;
+  --color-primary-700: #4f31c9;
+  --color-on-primary: #ffffff;
+
+  /* 글자 */
+  --color-ink-900: #1c1c1f;
+  --color-ink-700: #3f3f46;
+  --color-ink-500: #71717a;
+  --color-ink-400: #8e8e96;
+
+  /* 선 */
+  --color-line: #e9e9ec;
+  --color-line-strong: #d4d4d8;
+
+  /* 의심 수준: 점수 구간 표시 */
+  --color-risk-high: #e5487f;
+  --color-risk-high-bg: #fde9f1;
+  --color-risk-high-strong: #c2185b;
+  --color-risk-mid: #d98a1f;
+  --color-risk-mid-bg: #fff3df;
+  --color-risk-mid-strong: #8a5300;
+  --color-risk-low: #1f9e7a;
+  --color-risk-low-bg: #e3f6ef;
+  --color-risk-low-strong: #0b6b52;
+
+  /* 신호: 증거 상세의 문장·시간 탭 */
+  --color-signal-sentence: #2563eb;
+  --color-signal-time: #0f766e;
+
+  /* 오류: 입력 오류와 에러 화면 */
+  --color-danger: #db2626;
+  --color-danger-line: #fecaca;
+  --color-danger-soft: #fef2f2;
+
+  /* 글꼴 */
   --font-sans: 'Pretendard Variable', system-ui, sans-serif;
+
+  /* 글자 크기: 피그마 텍스트 스타일과 같은 크기·줄 높이 */
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.125rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.375rem;
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.5rem;
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.625rem;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.125rem;
+  --text-number-s: 2rem;
+  --text-number-s--line-height: 2.25rem;
+  --text-number-l: 2.75rem;
+  --text-number-l--line-height: 3rem;
+
+  /* 레이아웃 */
+  --spacing-sidebar: 15rem;
+
   --background-image-scaffold:
     radial-gradient(
       circle at 78% 14%,
@@ -27,10 +89,11 @@
 @layer base {
   html {
     @apply min-h-full min-w-80 bg-canvas;
+    color-scheme: light;
   }
 
   body {
-    @apply m-0 min-h-screen min-w-80 font-sans text-ink-950;
+    @apply m-0 min-h-screen min-w-80 font-sans text-body text-ink-900;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
   }

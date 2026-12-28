@@ -4,4 +4,5 @@ export const ROUTES = {
   signup: '/signup',
   admin: '/admin',
   investigator: '/investigator',
+  devUi: '/dev/ui',
 } as const
