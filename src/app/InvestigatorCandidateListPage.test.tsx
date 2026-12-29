@@ -10,9 +10,9 @@ import { createQueryWrapper } from '@/test/queryClient'
 
 const API_PATH = '*/api/investigator/candidates'
 
-// 12번부터 1번까지 전달일 최신순. 짝수 번호는 조사를 완료한 후보다.
-const CANDIDATES: InvestigationCandidateSummary[] = Array.from({ length: 12 }, (_, index) => {
-  const candidateId = 12 - index
+// 14번부터 1번까지 전달일 최신순. 짝수 번호는 조사를 완료한 후보다.
+const CANDIDATES: InvestigationCandidateSummary[] = Array.from({ length: 14 }, (_, index) => {
+  const candidateId = 14 - index
   return {
     candidateId,
     productId: candidateId,
@@ -65,43 +65,43 @@ function renderAt(path: string) {
 function candidateNumbers() {
   return within(screen.getByRole('table'))
     .getAllByRole('link')
-    .map((link) => link.textContent.split('#')[1])
+    .map((link) => link.textContent.match(/#(\d+)/)?.[1])
 }
 
 it('전달받은 후보의 제품, 점수, 전달일, 조사 상태를 서버 순서대로 보여 준다', async () => {
   const requests = mockCandidates()
   renderAt(ROUTES.investigatorCandidates)
 
-  expect(await screen.findByRole('link', { name: '제품 12#12' })).toBeInTheDocument()
-  expect(candidateNumbers()).toEqual(['12', '11', '10', '9', '8', '7', '6', '5', '4'])
-  expect(requests).toEqual(['?page=0&size=9'])
+  expect(await screen.findByRole('link', { name: '제품 14#14, 완료' })).toBeInTheDocument()
+  expect(candidateNumbers()).toEqual(['14', '13', '12', '11', '10', '9', '8', '7', '6', '5', '4'])
+  expect(requests).toEqual(['?page=0&size=11'])
 
   const [, done, inProgress] = screen.getAllByRole('row')
-  expect(done).toHaveTextContent(/92\s*2026\.11\.12\s*완료/)
-  expect(inProgress).toHaveTextContent(/91\s*2026\.11\.11\s*진행 중/)
+  expect(done).toHaveTextContent(/완료\s*94\s*2026\.11\.14/)
+  expect(inProgress).toHaveTextContent(/진행 중\s*93\s*2026\.11\.13/)
 })
 
 it('조사 상태 탭을 누르면 그 상태로 다시 조회하고 주소에 탭이 남는다', async () => {
   const requests = mockCandidates()
   const router = renderAt(`${ROUTES.investigatorCandidates}?page=2`)
-  await screen.findByRole('link', { name: '제품 3#3' })
+  await screen.findByRole('link', { name: '제품 3#3, 진행 중' })
 
   fireEvent.click(screen.getByRole('button', { name: '완료' }))
 
   // 새 목록이 오기 전에 다른 상태의 후보를 보여 주지 않는다.
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
-  expect(await screen.findByRole('link', { name: '제품 12#12' })).toBeInTheDocument()
-  expect(candidateNumbers()).toEqual(['12', '10', '8', '6', '4', '2'])
+  expect(await screen.findByRole('link', { name: '제품 14#14, 완료' })).toBeInTheDocument()
+  expect(candidateNumbers()).toEqual(['14', '12', '10', '8', '6', '4', '2'])
   expect(screen.getByRole('button', { name: '완료' })).toHaveAttribute('aria-pressed', 'true')
   expect(router.state.location.search).toBe('?page=1&tab=DONE')
-  expect(requests.at(-1)).toBe('?status=DONE&page=0&size=9')
+  expect(requests.at(-1)).toBe('?status=DONE&page=0&size=11')
 })
 
 it('행을 누르면 후보 상세로 이동하고 보던 목록 주소를 넘긴다', async () => {
   mockCandidates()
   const router = renderAt(`${ROUTES.investigatorCandidates}?tab=IN_PROGRESS`)
 
-  fireEvent.click(await screen.findByRole('link', { name: '제품 11#11' }))
+  fireEvent.click(await screen.findByRole('link', { name: '제품 11#11, 진행 중' }))
 
   expect(await screen.findByText('후보 상세')).toBeInTheDocument()
   expect(router.state.location.pathname).toBe('/investigator/candidates/11')
@@ -118,7 +118,7 @@ it('다음 페이지를 열고, 새 목록이 올 때까지 이전 목록을 둔
   fireEvent.click(screen.getByRole('button', { name: '다음 페이지' }))
 
   expect(screen.getByRole('table')).toBeInTheDocument()
-  expect(await screen.findByRole('link', { name: '제품 3#3' })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: '제품 3#3, 진행 중' })).toBeInTheDocument()
   expect(candidateNumbers()).toEqual(['3', '2', '1'])
 })
 
@@ -126,14 +126,14 @@ it('마지막 페이지보다 큰 page로 들어오면 마지막 페이지로 �
   mockCandidates()
   const router = renderAt(`${ROUTES.investigatorCandidates}?page=999`)
 
-  expect(await screen.findByRole('link', { name: '제품 3#3' })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: '제품 3#3, 진행 중' })).toBeInTheDocument()
   expect(router.state.location.search).toBe('?page=2')
 })
 
 it.each([
-  ['', '전달받은 조사 후보가 없습니다'],
-  ['?tab=IN_PROGRESS', '진행 중인 조사 후보가 없습니다'],
-  ['?tab=DONE', '조사를 완료한 후보가 없습니다'],
+  ['', '전달받은 후보 없음'],
+  ['?tab=IN_PROGRESS', '진행 중인 후보 없음'],
+  ['?tab=DONE', '완료한 후보 없음'],
 ])('후보가 없으면 탭에 맞는 안내를 보여 준다 (%s)', async (search, title) => {
   mockCandidates([])
   renderAt(`${ROUTES.investigatorCandidates}${search}`)
@@ -154,9 +154,9 @@ it('조회에 실패하면 서버 문구를 보여 주고 다시 시도로 목�
   renderAt(ROUTES.investigatorCandidates)
 
   expect(await screen.findByRole('alert')).toHaveTextContent('접근 권한이 없습니다.')
-  expect(screen.queryByText('전달받은 조사 후보가 없습니다')).not.toBeInTheDocument()
+  expect(screen.queryByText('전달받은 후보 없음')).not.toBeInTheDocument()
 
   mockCandidates()
   fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
-  expect(await screen.findByRole('link', { name: '제품 12#12' })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: '제품 14#14, 완료' })).toBeInTheDocument()
 })

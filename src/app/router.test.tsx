@@ -53,7 +53,7 @@ it('조사관으로 /investigator에 들어오면 조사 후보로 이동하고 
       HttpResponse.json({
         content: [],
         page: 0,
-        size: 9,
+        size: 11,
         totalElements: 0,
         totalPages: 0,
         hasNext: false,

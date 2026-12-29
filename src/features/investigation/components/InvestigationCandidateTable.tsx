@@ -28,10 +28,7 @@ export function InvestigationCandidateTable({ candidates }: InvestigationCandida
           <th scope="col" className="w-35 py-2.5 font-normal">
             전달일
           </th>
-          <th scope="col" className="w-30 py-2.5 font-normal">
-            조사 상태
-          </th>
-          <th scope="col" className="w-10 py-2.5">
+          <th scope="col" className="w-14 py-2.5">
             <span className="sr-only">상세</span>
           </th>
         </tr>
@@ -45,7 +42,7 @@ export function InvestigationCandidateTable({ candidates }: InvestigationCandida
               className={cn(
                 'relative border-b text-body leading-[1.2]',
                 isDone
-                  ? 'border-surface bg-subtle hover:bg-canvas'
+                  ? 'border-surface bg-canvas hover:bg-line'
                   : 'border-line bg-surface hover:bg-subtle',
               )}
             >
@@ -64,17 +61,16 @@ export function InvestigationCandidateTable({ candidates }: InvestigationCandida
                   <span className="ml-2 text-caption font-normal text-ink-500">
                     #{candidate.candidateId}
                   </span>
+                  {/* 화면에서는 배경과 굵기로 구분하는 조사 상태를 스크린 리더에도 알린다. */}
+                  <span className="sr-only">
+                    , {INVESTIGATION_STATUS_LABEL[isDone ? 'DONE' : 'IN_PROGRESS']}
+                  </span>
                 </Link>
               </td>
-              <td className="py-5 font-semibold text-ink-900">{candidate.score}</td>
+              <td className="py-5 font-medium text-ink-900">{candidate.score}</td>
               {/* 서버가 이미 한국 날짜로 보내므로 시간대를 바꾸지 않고 구분 기호만 바꾼다. */}
               <td className="py-5 text-ink-700">{candidate.forwardedAt.replaceAll('-', '.')}</td>
-              <td className={cn('py-5 font-medium', isDone ? 'text-ink-700' : 'text-brand')}>
-                <span className="inline-block py-1">
-                  {INVESTIGATION_STATUS_LABEL[isDone ? 'DONE' : 'IN_PROGRESS']}
-                </span>
-              </td>
-              <td className="py-5 text-ink-500">
+              <td className="py-5 text-ink-400">
                 <ChevronRight aria-hidden className="size-4.5" />
               </td>
             </tr>

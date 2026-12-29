@@ -14,22 +14,11 @@ export const INVESTIGATION_CANDIDATE_TABS: readonly FilterTabOption<Investigatio
   { value: 'DONE', label: INVESTIGATION_STATUS_LABEL.DONE },
 ]
 
-export const INVESTIGATION_CANDIDATE_EMPTY: Record<
-  InvestigationCandidateTab,
-  { title: string; description: string }
-> = {
-  ALL: {
-    title: '전달받은 조사 후보가 없습니다',
-    description: '관리자가 후보를 전달하면 최근에 전달한 순으로 여기에 표시됩니다.',
-  },
-  IN_PROGRESS: {
-    title: '진행 중인 조사 후보가 없습니다',
-    description: '아직 조사 결과를 저장하지 않은 후보가 여기에 표시됩니다.',
-  },
-  DONE: {
-    title: '조사를 완료한 후보가 없습니다',
-    description: '조사 결과를 저장한 후보가 여기에 표시됩니다.',
-  },
+export const INVESTIGATION_CANDIDATE_EMPTY_TITLE: Record<InvestigationCandidateTab, string> = {
+  ALL: '전달받은 후보 없음',
+  IN_PROGRESS: '진행 중인 후보 없음',
+  DONE: '완료한 후보 없음',
 }
 
-export const INVESTIGATION_CANDIDATE_PAGE_SIZE = 9
+// 행 높이가 같은 검토 이력(A4)처럼 1440×1024에서 스크롤 없이 페이지 버튼까지 보이는 개수
+export const INVESTIGATION_CANDIDATE_PAGE_SIZE = 11
