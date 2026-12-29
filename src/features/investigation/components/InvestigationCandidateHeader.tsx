@@ -2,10 +2,12 @@ import { ChevronLeft } from 'lucide-react'
 import { generatePath, Link } from 'react-router-dom'
 
 import { ROUTES } from '@/constants/routes'
-import { INVESTIGATION_STATUS_LABEL } from '@/features/investigation/constants/investigationCandidateList'
 import type { InvestigationCandidateDetail } from '@/features/investigation/types/investigation'
-import { cn } from '@/lib/cn'
 import { formatKoreanDate } from '@/lib/date'
+
+// TODO(VIDI-127): buttonClass가 develop에 들어오면 buttonClass({ variant: 'secondary' })로 바꾼다.
+const LINK_BUTTON_CLASS =
+  'inline-flex h-10 shrink-0 items-center rounded-[10px] border border-line bg-surface px-4 text-body font-medium text-ink-700 hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600'
 
 type InvestigationCandidateHeaderProps = {
   candidate: InvestigationCandidateDetail
@@ -17,7 +19,7 @@ export function InvestigationCandidateHeader({
   candidate,
   listPath,
 }: InvestigationCandidateHeaderProps) {
-  const isDone = candidate.investigation !== null
+  const candidateId = String(candidate.candidateId)
 
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
@@ -40,25 +42,23 @@ export function InvestigationCandidateHeader({
             </dd>
           </div>
           <div className="flex gap-1.5">
-            <dt className="text-ink-500">조사 상태</dt>
-            <dd className={cn('font-semibold', isDone ? 'text-ink-700' : 'text-brand')}>
-              {INVESTIGATION_STATUS_LABEL[isDone ? 'DONE' : 'IN_PROGRESS']}
-            </dd>
+            <dt className="text-ink-500">전달한 관리자</dt>
+            <dd className="font-semibold text-ink-900">{candidate.forwardedBy}</dd>
           </div>
           {candidate.sameProductClusters.length > 0 ? (
             <div className="flex gap-1.5">
               <dt className="text-ink-500">같은 제품 군집</dt>
               <dd className="flex flex-wrap gap-2 font-bold text-brand">
-                {candidate.sameProductClusters.map(({ candidateId }) => (
+                {candidate.sameProductClusters.map((cluster) => (
                   <Link
-                    key={candidateId}
+                    key={cluster.candidateId}
                     to={generatePath(ROUTES.investigatorCandidateDetail, {
-                      candidateId: String(candidateId),
+                      candidateId: String(cluster.candidateId),
                     })}
                     state={{ from: listPath }}
                     className="hover:underline focus-visible:outline-2 focus-visible:outline-primary-600"
                   >
-                    #{candidateId}
+                    #{cluster.candidateId}
                   </Link>
                 ))}
               </dd>
@@ -66,16 +66,22 @@ export function InvestigationCandidateHeader({
           ) : null}
         </dl>
       </div>
-      {/* TODO(VIDI-127): buttonClass가 develop에 들어오면 클래스를 buttonClass({ variant: 'secondary' })로 바꾼다. */}
-      <Link
-        to={generatePath(ROUTES.investigatorCandidateEvidence, {
-          candidateId: String(candidate.candidateId),
-        })}
-        state={{ from: listPath }}
-        className="inline-flex h-10 shrink-0 items-center rounded-[10px] border border-line-strong bg-surface px-4 text-body font-medium text-ink-700 hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
-      >
-        증거 상세 보기
-      </Link>
+      <div className="flex gap-2.5">
+        <Link
+          to={generatePath(ROUTES.investigatorCandidateEvidence, { candidateId })}
+          state={{ from: listPath }}
+          className={LINK_BUTTON_CLASS}
+        >
+          증거 상세 보기
+        </Link>
+        <Link
+          to={generatePath(ROUTES.investigatorCandidateEvidenceTable, { candidateId })}
+          state={{ from: listPath }}
+          className={LINK_BUTTON_CLASS}
+        >
+          표 보기
+        </Link>
+      </div>
     </header>
   )
 }

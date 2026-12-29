@@ -28,11 +28,7 @@ export function InvestigationCandidateDetailContent({
           />
         </section>
         <div className="flex shrink-0 flex-col gap-4 xl:w-112">
-          <AdminMemoCard
-            memo={candidate.adminMemo}
-            forwardedBy={candidate.forwardedBy}
-            forwardedAt={candidate.forwardedAt}
-          />
+          <AdminMemoCard memo={candidate.adminMemo} />
           <SignalEvidenceCard signals={candidate.signals} />
           <MyInvestigationCard investigation={candidate.investigation} />
         </div>

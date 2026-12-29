@@ -1,13 +1,9 @@
-import { formatKoreanDate } from '@/lib/date'
-
 type AdminMemoCardProps = {
   memo: string
-  forwardedBy: string
-  forwardedAt: string
 }
 
 /** 관리자가 1차 검토(A3)에서 남긴 의견. 조사관은 읽기만 한다. */
-export function AdminMemoCard({ memo, forwardedBy, forwardedAt }: AdminMemoCardProps) {
+export function AdminMemoCard({ memo }: AdminMemoCardProps) {
   return (
     <section
       aria-labelledby="admin-memo-title"
@@ -17,20 +13,12 @@ export function AdminMemoCard({ memo, forwardedBy, forwardedAt }: AdminMemoCardP
         관리자 메모
       </h2>
       {memo ? (
-        <p className="text-body wrap-anywhere whitespace-pre-wrap text-ink-900">{memo}</p>
+        <p className="text-body font-medium wrap-anywhere whitespace-pre-wrap text-ink-900">
+          {memo}
+        </p>
       ) : (
         <p className="text-body text-ink-500">남긴 메모가 없습니다.</p>
       )}
-      <dl className="flex flex-wrap gap-x-6 gap-y-1 text-body">
-        <div className="flex gap-1.5">
-          <dt className="text-ink-500">관리자</dt>
-          <dd className="font-semibold text-ink-900">{forwardedBy}</dd>
-        </div>
-        <div className="flex gap-1.5">
-          <dt className="text-ink-500">전달일</dt>
-          <dd className="font-medium text-ink-900">{formatKoreanDate(forwardedAt)}</dd>
-        </div>
-      </dl>
     </section>
   )
 }

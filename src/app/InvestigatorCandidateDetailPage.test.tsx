@@ -63,7 +63,8 @@ function renderAt(candidateId: string, from?: string) {
     [
       { path: ROUTES.investigatorCandidates, element: <p>후보 목록</p> },
       { path: ROUTES.investigatorCandidateDetail, element: <InvestigatorCandidateDetailPage /> },
-      { path: ROUTES.investigatorCandidateEvidence, element: <p>증거 상세</p> },
+      { path: ROUTES.investigatorCandidateEvidence, element: <p>증거 화면</p> },
+      { path: ROUTES.investigatorCandidateEvidenceTable, element: <p>증거 화면</p> },
     ],
     {
       initialEntries: [
@@ -85,9 +86,9 @@ it('관리자 메모, 신호별 점수와 근거, 관계 그래프를 보여 준
 
   const memo = screen.getByRole('region', { name: '관리자 메모' })
   expect(memo).toHaveTextContent('계정 반복 패턴이 뚜렷함. 시간 신호 확인 요망')
-  expect(memo).toHaveTextContent('서지안')
+  expect(screen.getByText('서지안')).toBeInTheDocument()
   // UTC 15:30은 한국 시간으로 다음 날이다.
-  expect(memo).toHaveTextContent('2026.11.06')
+  expect(screen.getByText('2026.11.06')).toBeInTheDocument()
 
   const account = screen.getByRole('listitem', { name: '계정 신호' })
   expect(account).toHaveTextContent('81')
@@ -99,27 +100,25 @@ it('관리자 메모, 신호별 점수와 근거, 관계 그래프를 보여 준
   ).toBeInTheDocument()
 })
 
-it('조사 결과를 저장하기 전에는 진행 중으로 표시한다', async () => {
+it('조사 결과를 저장하기 전에는 저장한 결과가 없다고 안내한다', async () => {
   mockCandidate()
   renderAt('12')
 
-  const card = await screen.findByRole('region', { name: '내 조사 결과' })
+  const card = await screen.findByRole('region', { name: '조사 결과' })
   expect(card).toHaveTextContent('아직 저장한 조사 결과가 없습니다.')
-  expect(screen.getByText('진행 중')).toBeInTheDocument()
 })
 
 it.each([
   ['SUSPECTED', '광고 의심'],
   ['NOT_AD', '광고 아님'],
   ['HOLD', '보류'],
-] as const)('저장한 결과 %s를 %s로 보여 주고 완료로 표시한다', async (result, label) => {
+] as const)('저장한 결과 %s를 %s로 저장 시각과 함께 보여 준다', async (result, label) => {
   mockCandidate({ investigation: { result, savedAt: '2026-11-06T01:12:00Z' } })
   renderAt('12')
 
-  const card = await screen.findByRole('region', { name: '내 조사 결과' })
+  const card = await screen.findByRole('region', { name: '조사 결과' })
   expect(within(card).getByText(label)).toBeInTheDocument()
   expect(card).toHaveTextContent('2026.11.06 10:12')
-  expect(screen.getByText('완료')).toBeInTheDocument()
 })
 
 it('관리자 메모가 비었으면 메모가 없다고 안내한다', async () => {
@@ -145,14 +144,17 @@ it('같은 제품의 다른 군집으로 옮겨도 처음 보던 목록으로 �
   expect(router.state.location.search).toBe('?tab=DONE&page=2')
 })
 
-it('증거 상세 보기를 누르면 그 후보의 증거 상세로 이동한다', async () => {
+it.each([
+  ['증거 상세 보기', '/investigator/candidates/12/evidence'],
+  ['표 보기', '/investigator/candidates/12/evidence/table'],
+])('%s를 누르면 그 후보의 화면으로 이동한다', async (name, pathname) => {
   mockCandidate()
   const router = renderAt('12')
 
-  fireEvent.click(await screen.findByRole('link', { name: '증거 상세 보기' }))
+  fireEvent.click(await screen.findByRole('link', { name }))
 
-  expect(await screen.findByText('증거 상세')).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe('/investigator/candidates/12/evidence')
+  expect(await screen.findByText('증거 화면')).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(pathname)
 })
 
 it('없거나 전달되지 않은 후보면 찾을 수 없다고 안내하고 목록으로 보낸다', async () => {

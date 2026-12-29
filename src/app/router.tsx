@@ -76,6 +76,10 @@ export const routes: RouteObject[] = [
                 path: ROUTES.investigatorCandidateEvidence,
                 element: <ComingSoonPage title="증거 상세" />,
               },
+              {
+                path: ROUTES.investigatorCandidateEvidenceTable,
+                element: <ComingSoonPage title="표 보기" />,
+              },
               { path: ROUTES.investigatorAccount, element: <ComingSoonPage title="내 계정" /> },
             ],
           },
