@@ -8,6 +8,7 @@ import type {
   CommentEvidence,
   TimelineEvidence,
 } from '@/features/evidence/types/evidence'
+import type { RelatedLaws } from '@/features/evidence/types/relatedLaw'
 import { InvestigatorCandidateEvidencePage } from '@/pages/InvestigatorCandidateEvidencePage'
 import { server } from '@/test/mocks/server'
 import { createQueryWrapper } from '@/test/queryClient'
@@ -68,6 +69,45 @@ const ACCOUNTS: AccountEvidence = {
   hasNext: false,
 }
 
+const LAWS: RelatedLaws = {
+  matches: [
+    {
+      type: '의약품 오인 표현',
+      count: 2,
+      law: {
+        name: '화장품법',
+        article: '제13조 제1항 제1호',
+        summary: '의약품으로 잘못 인식할 우려가 있는 표시ㆍ광고 금지',
+        url: 'https://www.law.go.kr/법령/화장품법/제13조',
+      },
+      expressions: [{ text: '여드름이 없어졌어요', commentId: 'cm_1' }],
+    },
+    {
+      type: '직접 구매 주장',
+      count: 1,
+      law: {
+        name: '표시ㆍ광고의 공정화에 관한 법률',
+        article: '제3조 제1항 제2호',
+        summary: '기만적인 표시ㆍ광고 금지',
+        url: 'https://www.law.go.kr/법령/표시ㆍ광고의공정화에관한법률/제3조',
+      },
+      expressions: [{ text: '내돈내산', commentId: 'cm_1' }],
+    },
+  ],
+  commonLaws: [
+    {
+      name: '추천ㆍ보증 등에 관한 표시ㆍ광고 심사지침',
+      article: 'Ⅳ. 일반원칙 제2호',
+      summary: '경제적 이해관계 공개',
+      url: 'https://www.law.go.kr/행정규칙/추천ㆍ보증등에관한표시ㆍ광고심사지침',
+    },
+  ],
+}
+
+function mockLaws(laws: RelatedLaws) {
+  server.use(http.get(`${EVIDENCE_PATH}/laws`, () => HttpResponse.json(laws)))
+}
+
 /** 증거 API를 흉내 내고 요청한 주소(경로 끝과 쿼리)를 기록한다. */
 function mockEvidence({ timeline = TIMELINE }: { timeline?: TimelineEvidence } = {}) {
   const requests: string[] = []
@@ -102,6 +142,7 @@ function mockCommentsError(status: number, code: string) {
 }
 
 beforeEach(() => {
+  mockLaws({ matches: [], commonLaws: LAWS.commonLaws })
   server.use(
     http.get('*/api/investigator/candidates/:candidateId', () =>
       HttpResponse.json({ candidateId: 12, productName: '루미에 앰플 세럼' }),
@@ -133,11 +174,17 @@ function renderAt(path: string, from?: string) {
   return router
 }
 
+/** 탭 안의 목록 항목. 관련 법령 목록은 빼고 찾는다. */
+async function findItems(tab: string) {
+  const panel = await screen.findByRole('tabpanel', { name: tab })
+  return within(panel).findAllByRole('listitem')
+}
+
 it('댓글 탭에 계정 라벨, 경과 시간, 유사도와 공통 표현을 보여 준다', async () => {
   mockEvidence()
   renderAt('12')
 
-  const [first, second] = await screen.findAllByRole('listitem')
+  const [first, second] = await findItems('댓글')
   expect(first).toHaveTextContent('계정 A')
   expect(first).toHaveTextContent('영상 업로드 27분 후')
   expect(first).toHaveTextContent('유사도 94%')
@@ -181,7 +228,7 @@ it('계정 탭에 가입 기간, 댓글 수, 활동 영상 수를 보여 준다'
   mockEvidence()
   renderAt('12?tab=ACCOUNTS')
 
-  const accounts = await screen.findAllByRole('listitem')
+  const accounts = await findItems('계정')
   expect(accounts.map((account) => account.textContent)).toEqual([
     '계정 A가입 12일댓글 4영상 2',
     '계정 B가입 2년댓글 3영상 1',
@@ -273,4 +320,75 @@ it('후보 번호가 숫자가 아니면 요청하지 않고 찾을 수 없다�
 
   expect(await screen.findByRole('alert')).toHaveTextContent('조사 후보를 찾을 수 없습니다')
   expect(requests).toEqual([])
+})
+
+it('찾은 표현에 참고 조항과 원문 링크를 보여 주고, 댓글에서 고른 표현의 조항을 선택한다', async () => {
+  mockEvidence()
+  mockLaws(LAWS)
+  server.use(
+    http.get(`${EVIDENCE_PATH}/comments`, () =>
+      HttpResponse.json({
+        ...COMMENTS,
+        content: [
+          {
+            ...COMMENTS.content[0],
+            text: '이거 쓰고 여드름이 없어졌어요 내돈내산',
+            commonExpressions: [{ start: 3, end: 17 }],
+          },
+        ],
+      }),
+    ),
+  )
+  renderAt('12')
+
+  const matches = within(await screen.findByRole('list', { name: '이 군집에서 찾은 표현' }))
+  const medicine = matches.getByText('의약품 오인 표현').closest('li')
+  const purchase = matches.getByText('직접 구매 주장').closest('li')
+  expect(medicine).toHaveTextContent('화장품법 제13조 제1항 제1호')
+  expect(medicine).toHaveTextContent('2건')
+  expect(purchase).toHaveTextContent('표시ㆍ광고의 공정화에 관한 법률 제3조 제1항 제2호')
+  expect(
+    screen.getByRole('link', { name: '화장품법 제13조 제1항 제1호 원문 보기 (새 탭)' }),
+  ).toHaveAttribute('href', LAWS.matches[0]?.law.url)
+  expect(
+    screen.getByText('참고 정보이며 위법 여부를 판단하는 근거가 아닙니다.'),
+  ).toBeInTheDocument()
+  expect(medicine).toHaveAttribute('aria-current', 'true')
+
+  const [comment] = await findItems('댓글')
+  expect(comment).toHaveTextContent('이거 쓰고 여드름이 없어졌어요 내돈내산')
+  expect(screen.getByRole('button', { name: '여드름이 없어졌어요' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '내돈내산' }))
+  expect(purchase).toHaveAttribute('aria-current', 'true')
+  expect(medicine).toHaveAttribute('aria-current', 'false')
+})
+
+it('찾은 표현이 없으면 판정 결과가 아니라고 안내하고 공통 법령만 보여 준다', async () => {
+  mockEvidence()
+  renderAt('12')
+
+  expect(await screen.findByText(/일치하는 표현을 찾지 못했습니다/)).toBeInTheDocument()
+  const common = screen.getByRole('list', { name: '공통 법령' })
+  expect(common).toHaveTextContent('추천ㆍ보증 등에 관한 표시ㆍ광고 심사지침 Ⅳ. 일반원칙 제2호')
+})
+
+it('법령 조회만 실패하면 증거는 그대로 두고 법령만 다시 불러온다', async () => {
+  const requests = mockEvidence()
+  server.use(
+    http.get(`${EVIDENCE_PATH}/laws`, () =>
+      HttpResponse.json(
+        { code: 'FORBIDDEN', message: '오류', errors: [], traceId: null },
+        { status: 403 },
+      ),
+    ),
+  )
+  renderAt('12')
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('관련 법령을 불러오지 못했습니다.')
+  expect(await screen.findByText('계정 A')).toBeInTheDocument()
+
+  mockLaws(LAWS)
+  fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }))
+  expect(await screen.findByText('의약품 오인 표현')).toBeInTheDocument()
+  expect(requests).toEqual(['comments?page=0&size=5'])
 })

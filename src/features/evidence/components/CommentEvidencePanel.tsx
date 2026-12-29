@@ -3,14 +3,26 @@ import { EvidenceMessage } from '@/features/evidence/components/EvidenceMessage'
 import { EvidencePagination } from '@/features/evidence/components/EvidencePagination'
 import { formatAfterUpload, formatPercent } from '@/features/evidence/lib/evidenceFormat'
 import type { CommentEvidence } from '@/features/evidence/types/evidence'
+import type { LawMatch } from '@/features/evidence/types/relatedLaw'
 
 type CommentEvidencePanelProps = {
   evidence: CommentEvidence
   page: number
   onPageChange: (page: number) => void
+  /** 댓글에 표시할 관련 법령 표현. 법령을 불러오지 못했으면 빈 배열 */
+  lawMatches: readonly LawMatch[]
+  selectedLawType?: string
+  onSelectLaw: (type: string) => void
 }
 
-export function CommentEvidencePanel({ evidence, page, onPageChange }: CommentEvidencePanelProps) {
+export function CommentEvidencePanel({
+  evidence,
+  page,
+  onPageChange,
+  lawMatches,
+  selectedLawType,
+  onSelectLaw,
+}: CommentEvidencePanelProps) {
   return (
     <div className="flex flex-col gap-4">
       {evidence.content.length === 0 ? (
@@ -37,6 +49,9 @@ export function CommentEvidencePanel({ evidence, page, onPageChange }: CommentEv
               <EvidenceCommentText
                 text={comment.text}
                 commonExpressions={comment.commonExpressions}
+                lawMatches={lawMatches}
+                selectedLawType={selectedLawType}
+                onSelectLaw={onSelectLaw}
               />
             </li>
           ))}
