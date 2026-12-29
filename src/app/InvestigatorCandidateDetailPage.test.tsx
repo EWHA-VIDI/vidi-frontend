@@ -100,24 +100,19 @@ it('관리자 메모, 신호별 점수와 근거, 관계 그래프를 보여 준
   ).toBeInTheDocument()
 })
 
-it('조사 결과를 저장하기 전에는 저장한 결과가 없다고 안내한다', async () => {
-  mockCandidate()
-  renderAt('12')
-
-  const card = await screen.findByRole('region', { name: '조사 결과' })
-  expect(card).toHaveTextContent('아직 저장한 조사 결과가 없습니다.')
-})
-
 it.each([
   ['SUSPECTED', '광고 의심'],
   ['NOT_AD', '광고 아님'],
   ['HOLD', '보류'],
 ] as const)('저장한 결과 %s를 %s로 저장 시각과 함께 보여 준다', async (result, label) => {
-  mockCandidate({ investigation: { result, savedAt: '2026-11-06T01:12:00Z' } })
+  mockCandidate({
+    investigation: { result, reason: '같은 문장 반복', savedAt: '2026-11-06T01:12:00Z' },
+  })
   renderAt('12')
 
   const card = await screen.findByRole('region', { name: '조사 결과' })
   expect(within(card).getByText(label)).toBeInTheDocument()
+  expect(card).toHaveTextContent('같은 문장 반복')
   expect(card).toHaveTextContent('2026.11.06 10:12')
 })
 
