@@ -1,9 +1,9 @@
 import { useNavigate, useParams } from 'react-router-dom'
 
+import { RelationGraph } from '@/components/candidate/RelationGraph'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { CandidateDetailHeader } from '@/features/review/components/CandidateDetailHeader'
 import { CandidateFeedbackCard } from '@/features/review/components/CandidateFeedbackCard'
-import { RelationGraph } from '@/features/review/components/RelationGraph'
 import { ReviewDecisionCard } from '@/features/review/components/ReviewDecisionCard'
 import { ReviewMemoCard } from '@/features/review/components/ReviewMemoCard'
 import { SignalScoreCard } from '@/features/review/components/SignalScoreCard'
