@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button'
 import { Pagination } from '@/components/ui/Pagination'
 import { InvestigationCandidateTable } from '@/features/investigation/components/InvestigationCandidateTable'
 import {
-  INVESTIGATION_CANDIDATE_EMPTY,
+  INVESTIGATION_CANDIDATE_EMPTY_TITLE,
   type InvestigationCandidateTab,
 } from '@/features/investigation/constants/investigationCandidateList'
 import type { InvestigationCandidateSummary } from '@/features/investigation/types/investigation'
@@ -53,14 +53,12 @@ export function InvestigationCandidateListContent({
 
   if (data.content.length === 0) {
     return (
-      <EmptyState
-        {...INVESTIGATION_CANDIDATE_EMPTY[tab]}
-        action={
-          <Button variant="secondary" className="w-35" disabled={isFetching} onClick={onRetry}>
-            새로고침
-          </Button>
-        }
-      />
+      <p
+        role="status"
+        className="mt-3 flex min-h-[calc(100vh-16.5rem)] items-center justify-center text-heading font-semibold text-ink-900"
+      >
+        {INVESTIGATION_CANDIDATE_EMPTY_TITLE[tab]}
+      </p>
     )
   }
 
