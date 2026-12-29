@@ -1,0 +1,40 @@
+import { PageHeader } from '@/components/layout/PageHeader'
+import { FilterTabs } from '@/components/ui/FilterTabs'
+import { InvestigationCandidateListContent } from '@/features/investigation/components/InvestigationCandidateListContent'
+import { INVESTIGATION_CANDIDATE_TABS } from '@/features/investigation/constants/investigationCandidateList'
+import { useInvestigationCandidates } from '@/features/investigation/hooks/useInvestigationCandidates'
+import { useClampPage } from '@/hooks/useClampPage'
+import { useListSearchParams } from '@/hooks/useListSearchParams'
+
+export function InvestigatorCandidateListPage() {
+  // 정렬은 서버가 전달일 최신순으로 고정한다.
+  const { tab, page, setTab, setPage } = useListSearchParams({
+    tabs: INVESTIGATION_CANDIDATE_TABS.map((option) => option.value),
+    sorts: ['FORWARDED_AT'],
+  })
+  const { data, error, isFetching, refetch } = useInvestigationCandidates({ tab, page })
+  useClampPage(page, data?.totalPages ?? 0, setPage)
+
+  return (
+    <>
+      <PageHeader title="조사 후보" />
+      <div className="flex flex-col gap-5">
+        <FilterTabs
+          label="조사 상태"
+          options={INVESTIGATION_CANDIDATE_TABS}
+          value={tab}
+          onChange={setTab}
+        />
+        <InvestigationCandidateListContent
+          tab={tab}
+          page={page}
+          data={data}
+          errorMessage={error?.message}
+          isFetching={isFetching}
+          onPageChange={setPage}
+          onRetry={() => void refetch()}
+        />
+      </div>
+    </>
+  )
+}

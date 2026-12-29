@@ -1,9 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
 import { routes } from '@/app/router'
 import { ROUTES } from '@/constants/routes'
 import { useAuthStore } from '@/stores/authStore'
+import { server } from '@/test/mocks/server'
 import { createQueryWrapper } from '@/test/queryClient'
 
 function renderAt(path: string) {
@@ -46,6 +48,18 @@ it('관리자로 /admin에 들어오면 탐지 후보로 이동하고 관리자 
 })
 
 it('조사관으로 /investigator에 들어오면 조사 후보로 이동하고 조사관 메뉴만 보인다', async () => {
+  server.use(
+    http.get('*/api/investigator/candidates', () =>
+      HttpResponse.json({
+        content: [],
+        page: 0,
+        size: 9,
+        totalElements: 0,
+        totalPages: 0,
+        hasNext: false,
+      }),
+    ),
+  )
   useAuthStore.getState().setSession('token', 'INVESTIGATOR')
   const router = renderAt(ROUTES.investigator)
 
