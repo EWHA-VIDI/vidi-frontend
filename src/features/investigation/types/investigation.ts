@@ -12,3 +12,47 @@ export type InvestigationCandidateSummary = {
   /** 본인 조사 결과 저장 여부 */
   investigated: boolean
 }
+
+export type InvestigationResult = 'SUSPECTED' | 'NOT_AD' | 'HOLD'
+
+export type CandidateSignal = {
+  /** 신호 점수(0~100). 적재된 신호값이 없으면 null */
+  score: number | null
+  /** 수치 근거 문장 */
+  evidences: string[]
+}
+
+export type CandidateSignals = {
+  account: CandidateSignal
+  sentence: CandidateSignal
+  time: CandidateSignal
+}
+
+export type MyInvestigation = {
+  result: InvestigationResult
+  /** 마지막 저장 일시 (ISO 8601) */
+  savedAt: string
+}
+
+export type InvestigationCandidateDetail = {
+  /** 후보 ID이자 군집 번호 */
+  candidateId: number
+  productId: number
+  productName: string
+  score: number
+  /** 전달 일시 (ISO 8601) */
+  forwardedAt: string
+  forwardedBy: string
+  /** 관리자가 1차 검토에서 남긴 의견 */
+  adminMemo: string
+  /** 같은 제품의 다른 후보. 전달된 후보만 온다 */
+  sameProductClusters: { candidateId: number }[]
+  signals: CandidateSignals
+  graph: {
+    /** 계정 수가 많은 순으로 최대 6개 */
+    videos: { label: string; videoId: string; title: string; accountCount: number }[]
+    moreVideoCount: number
+  }
+  /** 본인 조사 결과. 저장 전이면 null */
+  investigation: MyInvestigation | null
+}

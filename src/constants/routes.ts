@@ -13,6 +13,7 @@ export const ROUTES = {
   investigator: '/investigator',
   investigatorCandidates: '/investigator/candidates',
   investigatorCandidateDetail: '/investigator/candidates/:candidateId',
+  investigatorCandidateEvidence: '/investigator/candidates/:candidateId/evidence',
   investigatorAccount: '/investigator/account',
   devUi: '/dev/ui',
   devLayout: '/dev/layout',
