@@ -40,7 +40,7 @@ export function ApplicationsPage() {
       ) : (
         <>
           <table className="w-full text-left">
-            <thead className="bg-canvas">
+            <thead className="h-[52px] bg-canvas">
               <tr>
                 {['이름 / 소속 기관', '신청일', '상태'].map((t) => (
                   <th key={t} className="p-4">
@@ -51,7 +51,7 @@ export function ApplicationsPage() {
             </thead>
             <tbody>
               {query.data.content.map((row) => (
-                <tr key={row.applicationId} className="border-b border-line">
+                <tr key={row.applicationId} className="h-[77px] border-b border-line">
                   <td className="p-4">
                     <Link
                       className="font-semibold hover:underline"

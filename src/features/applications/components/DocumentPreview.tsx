@@ -29,7 +29,7 @@ export function DocumentPreview({ id }: { id: number }) {
     }
   }, [id, attempt])
   return (
-    <section className="rounded-lg border border-line p-5">
+    <section className="min-w-0">
       <header className="mb-4 flex justify-between">
         <h2 className="font-semibold">소속 확인 서류</h2>
         {url && (
@@ -43,7 +43,7 @@ export function DocumentPreview({ id }: { id: number }) {
           type="application/pdf"
           data={url}
           aria-label="소속 확인 서류"
-          className="h-[32rem] w-full"
+          className="aspect-square w-full rounded-lg border border-line"
         >
           <a href={url} target="_blank" rel="noreferrer">
             PDF 열기

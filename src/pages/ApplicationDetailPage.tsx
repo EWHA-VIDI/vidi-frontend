@@ -42,7 +42,7 @@ function Review({ id }: { id: number }) {
             소속 {data.organization} 신청일 {formatKoreanDateTime(data.appliedAt).split(' ')[0]}{' '}
             이메일 {data.email}
           </p>
-          <div className="grid items-start gap-5 lg:grid-cols-2">
+          <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,600fr)_minmax(0,448fr)]">
             <DocumentPreview id={id} />
             <section className="space-y-5 rounded-lg border border-line p-5">
               <h2 className="font-semibold">심사</h2>
@@ -65,7 +65,7 @@ function Review({ id }: { id: number }) {
                       placeholder="신청자에게 보낼 반려 사유 입력"
                     />
                   </label>
-                  <div className="flex justify-end gap-2">
+                  <div className="grid grid-cols-[1fr_2fr] gap-2">
                     <Button
                       variant="secondary"
                       disabled={!reason.trim() || action.isPending}
