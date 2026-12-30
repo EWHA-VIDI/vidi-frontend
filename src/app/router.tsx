@@ -10,6 +10,7 @@ import { DevLayoutPage } from '@/pages/DevLayoutPage'
 import { DevUiPage } from '@/pages/DevUiPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
+import { MyAccountPage } from '@/pages/MyAccountPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RouteErrorPage } from '@/pages/RouteErrorPage'
 import { SignUpPage } from '@/pages/SignUpPage'
@@ -65,7 +66,7 @@ export const routes: RouteObject[] = [
                 path: ROUTES.investigatorCandidates,
                 element: <ComingSoonPage title="조사 후보" />,
               },
-              { path: ROUTES.investigatorAccount, element: <ComingSoonPage title="내 계정" /> },
+              { path: ROUTES.investigatorAccount, element: <MyAccountPage /> },
             ],
           },
         ],
