@@ -7,6 +7,7 @@ import {
   type InvestigationCandidateTab,
 } from '@/features/investigation/constants/investigationCandidateList'
 import type { InvestigationCandidateSummary } from '@/features/investigation/types/investigation'
+import { cn } from '@/lib/cn'
 import type { PageResponse } from '@/types/api'
 
 type InvestigationCandidateListContentProps = {
@@ -17,6 +18,8 @@ type InvestigationCandidateListContentProps = {
   /** 조회에 실패했을 때 보여 줄 문구 */
   errorMessage?: string
   isFetching: boolean
+  /** 새 페이지를 불러오는 동안 이전 페이지 목록을 보여 주고 있으면 true */
+  isPlaceholderData: boolean
   onPageChange: (page: number) => void
   onRetry: () => void
 }
@@ -27,6 +30,7 @@ export function InvestigationCandidateListContent({
   data,
   errorMessage,
   isFetching,
+  isPlaceholderData,
   onPageChange,
   onRetry,
 }: InvestigationCandidateListContentProps) {
@@ -55,7 +59,7 @@ export function InvestigationCandidateListContent({
     return (
       <p
         role="status"
-        className="mt-3 flex min-h-[calc(100vh-16.5rem)] items-center justify-center text-heading font-semibold text-ink-900"
+        className="mt-3 flex flex-1 items-center justify-center text-heading font-semibold text-ink-900"
       >
         {INVESTIGATION_CANDIDATE_EMPTY_TITLE[tab]}
       </p>
@@ -64,7 +68,14 @@ export function InvestigationCandidateListContent({
 
   return (
     <div className="flex flex-col gap-5">
-      <InvestigationCandidateTable candidates={data.content} />
+      {/* 이전 페이지의 후보로 들어가면 돌아올 주소와 맞지 않으므로 새 목록이 올 때까지 누를 수 없게 한다. */}
+      <div
+        inert={isPlaceholderData}
+        aria-busy={isPlaceholderData}
+        className={cn(isPlaceholderData && 'opacity-50')}
+      >
+        <InvestigationCandidateTable candidates={data.content} />
+      </div>
       <Pagination page={page} totalPages={data.totalPages} onChange={onPageChange} />
     </div>
   )

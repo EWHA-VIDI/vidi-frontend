@@ -11,7 +11,10 @@ export function AppLayout({ sidebar, children }: AppLayoutProps) {
   return (
     <div className="flex min-h-screen bg-surface">
       {sidebar}
-      <main className="min-w-0 flex-1 px-16 pt-14 pb-16">{children ?? <Outlet />}</main>
+      {/* 화면이 남은 높이를 채울 수 있게 세로 flex로 둔다. */}
+      <main className="flex min-w-0 flex-1 flex-col px-16 pt-14 pb-16">
+        {children ?? <Outlet />}
+      </main>
     </div>
   )
 }
