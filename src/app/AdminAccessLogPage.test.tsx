@@ -159,12 +159,28 @@ it('날짜를 직접 고르고, 종료일이 시작일보다 빠르면 적용하
   await waitFor(() => expect(requests.at(-1)).toBe('?from=2026-12-10&to=2026-12-12&page=0&size=11'))
 })
 
-it('주소의 잘못된 조건은 서버에 보내지 않는다', async () => {
+it.each(['#', '0', '#0', '12a'])('군집 번호에 %s를 넣으면 적용하지 않는다', async (value) => {
   const requests = mockLogs()
-  renderPage('?from=2026-02-31&candidateId=abc&view=NOPE&page=0')
+  renderPage()
   await screen.findByRole('table')
-  expect(requests).toEqual(['?page=0&size=11'])
+
+  fireEvent.click(screen.getByRole('button', { name: '증거: 증거 전체' }))
+  fireEvent.change(screen.getByLabelText('군집 번호'), { target: { value } })
+  fireEvent.click(screen.getByRole('button', { name: '적용' }))
+
+  expect(await screen.findByText('군집 번호를 1 이상의 숫자로 입력해 주세요.')).toBeInTheDocument()
+  expect(requests).toHaveLength(1)
 })
+
+it.each(['?from=2026-02-31&candidateId=abc&view=NOPE&page=0', '?from=2026-12-10&to=2026-12-01'])(
+  '주소의 잘못된 조건은 서버에 보내지 않는다 (%s)',
+  async (search) => {
+    const requests = mockLogs()
+    renderPage(search)
+    await screen.findByRole('table')
+    expect(requests).toEqual(['?page=0&size=11'])
+  },
+)
 
 it('Esc를 누르거나 바깥을 누르면 조건 창을 닫는다', async () => {
   mockLogs()

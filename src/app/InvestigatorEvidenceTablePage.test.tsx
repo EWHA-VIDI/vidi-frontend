@@ -18,6 +18,7 @@ const COMMENTS = Array.from({ length: 21 }, (_, index) => ({
   similarity: index === 0 ? 0.936 : null,
   text: `댓글 원문 ${index}`,
   commonExpressions: [],
+  lawExpressions: [],
 }))
 
 const ACCOUNTS = [
@@ -92,6 +93,8 @@ it('계정 탭을 열면 계정 표를 보여 주고, 탭을 다시 열 때마�
   expect(rows[1]).toHaveTextContent('계정 A41일5개3개')
   expect(rows[2]).toHaveTextContent('계정 B2년3개2개')
   expect(rows[3]).toHaveTextContent('계정 C정보 없음1개1개')
+  // 한 페이지뿐이면 페이지 버튼을 숨긴다.
+  expect(screen.queryByRole('navigation', { name: '페이지' })).not.toBeInTheDocument()
 
   fireEvent.click(screen.getByRole('button', { name: '댓글' }))
   expect(await screen.findByText('댓글 원문 0')).toBeInTheDocument()
@@ -112,7 +115,11 @@ it('다음 페이지가 있을 때만 다음 번호를 보여 준다', async () 
 
   fireEvent.click(screen.getByRole('button', { name: '다음 페이지' }))
 
+  // 1페이지가 보이는 동안 1페이지의 '다음 있음'으로 3페이지 번호를 만들지 않는다.
+  expect(screen.getByRole('table').closest('[inert]')).not.toBeNull()
+  expect(screen.queryByText('3')).not.toBeInTheDocument()
   expect(await screen.findByText('댓글 원문 20')).toBeInTheDocument()
+  expect(screen.getByRole('table').closest('[inert]')).toBeNull()
   expect(screen.getByRole('button', { name: '다음 페이지' })).toBeDisabled()
 })
 
@@ -171,17 +178,41 @@ it('전달되지 않은 후보는 찾을 수 없다고 안내한다', async () =
   server.use(
     http.get('*/api/candidates/12/evidence/comments', () =>
       HttpResponse.json(
-        { code: 'NOT_FOUND', message: '없음', errors: [], traceId: null },
+        {
+          code: 'NOT_FOUND',
+          message: '요청한 리소스를 찾을 수 없습니다.',
+          errors: [],
+          traceId: null,
+        },
         { status: 404 },
       ),
     ),
   )
   renderAt(TABLE_PATH)
-  expect(await screen.findByRole('alert')).toHaveTextContent('증거를 찾을 수 없습니다')
+  const alert = await screen.findByRole('alert')
+  expect(alert).toHaveTextContent('증거를 찾을 수 없습니다')
+  expect(alert).toHaveTextContent('요청한 리소스를 찾을 수 없습니다.')
 })
 
 it('숫자가 아닌 군집 번호는 서버에 묻지 않는다', async () => {
   renderAt('/investigator/candidates/abc/evidence/table')
   fireEvent.click(await screen.findByRole('button', { name: '조사 후보 목록으로' }))
   expect(await screen.findByText('후보 목록')).toBeInTheDocument()
+})
+
+it('조회가 서버 오류로 실패해도 열람 기록이 겹치지 않게 자동으로 다시 요청하지 않는다', async () => {
+  let count = 0
+  server.use(
+    http.get('*/api/candidates/12/evidence/comments', () => {
+      count += 1
+      return HttpResponse.json(
+        { code: 'INTERNAL_ERROR', message: '오류', errors: [], traceId: 't-1' },
+        { status: 500 },
+      )
+    }),
+  )
+  renderAt(TABLE_PATH)
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('증거를 불러오지 못했습니다')
+  expect(count).toBe(1)
 })

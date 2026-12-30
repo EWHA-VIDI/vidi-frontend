@@ -12,6 +12,12 @@ function readDate(value: string | null) {
   return value !== null && isDateString(value) ? value : undefined
 }
 
+/** 시작일이 종료일보다 늦은 기간은 조건 창과 마찬가지로 받지 않는다. */
+function readPeriod(searchParams: URLSearchParams) {
+  const period = { from: readDate(searchParams.get('from')), to: readDate(searchParams.get('to')) }
+  return period.from && period.to && period.from > period.to ? {} : period
+}
+
 function readPositiveInteger(value: string | null) {
   const parsed = Number(value)
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : undefined
@@ -30,8 +36,7 @@ export function useViewLogSearchParams() {
   const [searchParams, setSearchParams] = useSearchParams()
   const filters: EvidenceViewLogFilters = {
     viewerName: searchParams.get('viewerName')?.trim() || undefined,
-    from: readDate(searchParams.get('from')),
-    to: readDate(searchParams.get('to')),
+    ...readPeriod(searchParams),
     candidateId: readPositiveInteger(searchParams.get('candidateId')),
     view: EVIDENCE_VIEWS.find((view) => view === searchParams.get('view')),
   }

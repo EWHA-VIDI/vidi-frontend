@@ -27,7 +27,7 @@ export function ViewLogTable({ logs }: ViewLogTableProps) {
       </thead>
       <tbody>
         {logs.map((log) => (
-          <tr key={log.viewLogId} className="border-b border-line text-ink-900">
+          <tr key={log.viewLogId} className="border-b border-line text-ink-900 last:border-b-0">
             <td className="px-4 py-5 font-medium">{log.viewerName}</td>
             <td className="py-5 pr-4">
               {log.productName} 군집 #{log.candidateId}

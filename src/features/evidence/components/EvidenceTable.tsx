@@ -11,7 +11,7 @@ type EvidenceTableProps = {
 export function EvidenceTable({ columns, children }: EvidenceTableProps) {
   return (
     <div className="overflow-hidden rounded-xl border border-line">
-      <table className="w-full table-fixed border-collapse text-left text-[15px] leading-[1.4] text-ink-900">
+      <table className="w-full table-fixed border-collapse text-left text-body-s leading-[1.4] text-ink-900">
         <thead>
           <tr className="h-12.5 bg-canvas text-caption text-ink-700">
             {columns.map((column) => (

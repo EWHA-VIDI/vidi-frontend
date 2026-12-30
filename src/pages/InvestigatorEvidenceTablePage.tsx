@@ -69,6 +69,7 @@ export function InvestigatorEvidenceTablePage() {
           data={query.data}
           error={query.error}
           isFetching={query.isFetching}
+          isPlaceholderData={query.isPlaceholderData}
           onPageChange={setPage}
           onRetry={() => void query.refetch()}
         >

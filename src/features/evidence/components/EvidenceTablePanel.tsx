@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { Button } from '@/components/ui/Button'
 import { Pagination } from '@/components/ui/Pagination'
 import type { ApiRequestError } from '@/lib/apiError'
+import { cn } from '@/lib/cn'
 
 type EvidenceTablePanelProps = {
   /** 화면의 페이지 번호(1부터) */
@@ -12,6 +13,8 @@ type EvidenceTablePanelProps = {
   data?: { viewerName: string; hasNext: boolean; content: readonly unknown[] }
   error: ApiRequestError | null
   isFetching: boolean
+  /** 새 페이지를 불러오는 동안 이전 페이지를 보여 주고 있으면 true */
+  isPlaceholderData: boolean
   onPageChange: (page: number) => void
   onRetry: () => void
   /** 증거 표 */
@@ -24,18 +27,13 @@ export function EvidenceTablePanel({
   data,
   error,
   isFetching,
+  isPlaceholderData,
   onPageChange,
   onRetry,
   children,
 }: EvidenceTablePanelProps) {
   if (error?.data?.code === 'NOT_FOUND') {
-    return (
-      <EmptyState
-        isAlert
-        title="증거를 찾을 수 없습니다"
-        description="없는 후보이거나 조사관에게 전달되지 않은 후보입니다."
-      />
-    )
+    return <EmptyState isAlert title="증거를 찾을 수 없습니다" description={error.message} />
   }
 
   if (error) {
@@ -70,11 +68,20 @@ export function EvidenceTablePanel({
     )
   }
 
+  // 이전 페이지의 hasNext로 새 페이지의 다음 번호를 만들지 않는다.
+  const hasNext = data.hasNext && !isPlaceholderData
+
   return (
-    <div className="flex flex-col gap-4">
+    <div
+      inert={isPlaceholderData}
+      aria-busy={isPlaceholderData}
+      className={cn('flex flex-col gap-4', isPlaceholderData && 'opacity-50')}
+    >
       <ProtectedEvidence viewerLabel={`${data.viewerName} 조사관`}>{children}</ProtectedEvidence>
-      {/* 서버가 전체 건수를 알려 주지 않으므로 다음 페이지까지만 번호를 보여 준다. */}
-      <Pagination page={page} totalPages={data.hasNext ? page + 1 : page} onChange={onPageChange} />
+      {/* 서버가 전체 건수를 알려 주지 않으므로 다음 페이지까지만 번호를 보여 주고, 한 페이지뿐이면 숨긴다. */}
+      {page > 1 || hasNext ? (
+        <Pagination page={page} totalPages={hasNext ? page + 1 : page} onChange={onPageChange} />
+      ) : null}
     </div>
   )
 }
