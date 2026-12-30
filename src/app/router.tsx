@@ -70,6 +70,12 @@ export const routes: RouteObject[] = [
                 path: ROUTES.investigatorCandidates,
                 element: <InvestigatorCandidateListPage />,
               },
+              { path: ROUTES.investigatorAccount, element: <ComingSoonPage title="내 계정" /> },
+            ],
+          },
+          {
+            element: <InvestigatorLayout spacing="detail" />,
+            children: [
               {
                 path: ROUTES.investigatorCandidateDetail,
                 element: <InvestigatorCandidateDetailPage />,
@@ -82,7 +88,6 @@ export const routes: RouteObject[] = [
                 path: ROUTES.investigatorCandidateEvidenceTable,
                 element: <InvestigatorEvidenceTablePage />,
               },
-              { path: ROUTES.investigatorAccount, element: <ComingSoonPage title="내 계정" /> },
             ],
           },
         ],
