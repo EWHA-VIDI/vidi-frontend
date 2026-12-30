@@ -80,7 +80,7 @@ export function UserManagementPage() {
         <>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead className="bg-canvas">
+              <thead className="h-[52px] bg-canvas">
                 <tr>
                   {['이름 / 소속 기관', '이메일', '최근 접속', '계정 상태', ''].map((s) => (
                     <th key={s} className="p-4">
@@ -91,7 +91,7 @@ export function UserManagementPage() {
               </thead>
               <tbody>
                 {users.data.content.map((u) => (
-                  <tr key={u.memberId} className="border-b border-line">
+                  <tr key={u.memberId} className="h-[77px] border-b border-line">
                     <td className="p-4">
                       <strong>{u.name}</strong>
                       <p className="text-caption">{u.organization}</p>
