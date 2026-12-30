@@ -110,16 +110,17 @@ it('행을 누르면 후보 상세로 이동하고 보던 목록 주소를 넘�
   })
 })
 
-it('다음 페이지를 열고, 새 목록이 올 때까지 이전 목록을 둔다', async () => {
+it('다음 페이지를 열고, 새 목록이 올 때까지 이전 목록을 누를 수 없게 둔다', async () => {
   mockCandidates()
   renderAt(ROUTES.investigatorCandidates)
   await screen.findByRole('table')
 
   fireEvent.click(screen.getByRole('button', { name: '다음 페이지' }))
 
-  expect(screen.getByRole('table')).toBeInTheDocument()
+  expect(screen.getByRole('table').parentElement).toHaveAttribute('inert')
   expect(await screen.findByRole('link', { name: '제품 3#3, 진행 중' })).toBeInTheDocument()
   expect(candidateNumbers()).toEqual(['3', '2', '1'])
+  expect(screen.getByRole('table').parentElement).not.toHaveAttribute('inert')
 })
 
 it('마지막 페이지보다 큰 page로 들어오면 마지막 페이지로 바꾼다', async () => {
