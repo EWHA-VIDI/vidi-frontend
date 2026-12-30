@@ -1,0 +1,69 @@
+import { useEffect, useState } from 'react'
+
+import { apiClient } from '@/api/client'
+
+export function DocumentPreview({ id }: { id: number }) {
+  const [url, setUrl] = useState('')
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    let objectUrl = ''
+    apiClient
+      .get<Blob>(`/api/admin/applications/${id}/document`, {
+        responseType: 'blob',
+        signal: controller.signal,
+      })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return
+        if (data.type !== 'application/pdf') throw new Error('PDF 형식 오류')
+        objectUrl = URL.createObjectURL(data)
+        setUrl(objectUrl)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true)
+      })
+    return () => {
+      controller.abort()
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [id, attempt])
+  return (
+    <section className="rounded-lg border border-line p-5">
+      <header className="mb-4 flex justify-between">
+        <h2 className="font-semibold">소속 확인 서류</h2>
+        {url && (
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            새 창에서 열기
+          </a>
+        )}
+      </header>
+      {url ? (
+        <object
+          type="application/pdf"
+          data={url}
+          aria-label="소속 확인 서류"
+          className="h-[32rem] w-full"
+        >
+          <a href={url} target="_blank" rel="noreferrer">
+            PDF 열기
+          </a>
+        </object>
+      ) : failed ? (
+        <p role="alert">
+          서류를 불러오지 못했습니다.{' '}
+          <button
+            onClick={() => {
+              setFailed(false)
+              setAttempt((a) => a + 1)
+            }}
+          >
+            다시 시도
+          </button>
+        </p>
+      ) : (
+        <p role="status">서류를 불러오는 중입니다.</p>
+      )}
+    </section>
+  )
+}
