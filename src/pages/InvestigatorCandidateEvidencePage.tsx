@@ -21,6 +21,7 @@ import { useEvidenceSearchParams } from '@/features/evidence/hooks/useEvidenceSe
 import { useTimelineEvidence } from '@/features/evidence/hooks/useTimelineEvidence'
 import { useCandidateListPath } from '@/features/investigation/hooks/useCandidateListPath'
 import { useInvestigationCandidate } from '@/features/investigation/hooks/useInvestigationCandidate'
+import { cn } from '@/lib/cn'
 
 export function InvestigatorCandidateEvidencePage() {
   const navigate = useNavigate()
@@ -64,13 +65,27 @@ export function InvestigatorCandidateEvidencePage() {
 
   const renderPanel = () => {
     if (tab === 'COMMENTS' && comments.data) {
-      return <CommentEvidencePanel evidence={comments.data} page={page} onPageChange={setPage} />
+      return (
+        <CommentEvidencePanel
+          evidence={comments.data}
+          page={page}
+          isPlaceholderData={comments.isPlaceholderData}
+          onPageChange={setPage}
+        />
+      )
     }
     if (tab === 'TIMELINE' && timeline.data) {
       return <TimelineEvidencePanel evidence={timeline.data} />
     }
     if (tab === 'ACCOUNTS' && accounts.data) {
-      return <AccountEvidencePanel evidence={accounts.data} page={page} onPageChange={setPage} />
+      return (
+        <AccountEvidencePanel
+          evidence={accounts.data}
+          page={page}
+          isPlaceholderData={accounts.isPlaceholderData}
+          onPageChange={setPage}
+        />
+      )
     }
     if (current.error) {
       return (
@@ -94,7 +109,14 @@ export function InvestigatorCandidateEvidencePage() {
         <div className="flex flex-col gap-10 xl:flex-row xl:items-start">
           <div className="min-w-0 flex-1">
             <EvidenceTabs value={tab} onChange={setTab}>
-              {renderPanel()}
+              {/* 다음 페이지를 불러오는 동안 이전 페이지를 흐리게 두고 누를 수 없게 한다. */}
+              <div
+                inert={current.isPlaceholderData}
+                aria-busy={current.isPlaceholderData}
+                className={cn(current.isPlaceholderData && 'opacity-50')}
+              >
+                {renderPanel()}
+              </div>
             </EvidenceTabs>
           </div>
           <div className="shrink-0 xl:w-102">

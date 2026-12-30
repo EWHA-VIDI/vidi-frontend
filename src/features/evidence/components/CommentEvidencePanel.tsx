@@ -7,10 +7,16 @@ import type { CommentEvidence } from '@/features/evidence/types/evidence'
 type CommentEvidencePanelProps = {
   evidence: CommentEvidence
   page: number
+  isPlaceholderData: boolean
   onPageChange: (page: number) => void
 }
 
-export function CommentEvidencePanel({ evidence, page, onPageChange }: CommentEvidencePanelProps) {
+export function CommentEvidencePanel({
+  evidence,
+  page,
+  isPlaceholderData,
+  onPageChange,
+}: CommentEvidencePanelProps) {
   return (
     <div className="flex flex-col gap-4">
       {evidence.content.length === 0 ? (
@@ -42,7 +48,11 @@ export function CommentEvidencePanel({ evidence, page, onPageChange }: CommentEv
           ))}
         </ul>
       )}
-      <EvidencePagination page={page} hasNext={evidence.hasNext} onChange={onPageChange} />
+      <EvidencePagination
+        page={page}
+        hasNext={evidence.hasNext && !isPlaceholderData}
+        onChange={onPageChange}
+      />
     </div>
   )
 }

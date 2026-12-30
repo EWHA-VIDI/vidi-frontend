@@ -37,7 +37,7 @@ export function ProtectedEvidence({ viewerLabel, children }: ProtectedEvidencePr
             height="240"
             patternUnits="userSpaceOnUse"
           >
-            <g className="fill-ink-500/15 text-[15px] font-medium">
+            <g className="fill-ink-500/15 text-body-s font-medium">
               <text transform="translate(5 103) rotate(-20)">{viewerLabel}</text>
               <text transform="translate(165 223) rotate(-20)">{viewerLabel}</text>
             </g>

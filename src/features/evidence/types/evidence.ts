@@ -18,6 +18,9 @@ type EvidencePage<T> = EvidenceBase & {
 /** text.slice(start, end)로 자를 수 있는 위치 */
 export type TextRange = { start: number; end: number }
 
+/** type은 관련 법령 API의 표현 유형과 같은 값이다 (예: 의약품 오인 표현) */
+export type LawExpression = TextRange & { type: string }
+
 export type EvidenceComment = {
   /** 댓글 가명 ID */
   commentId: string
@@ -31,6 +34,8 @@ export type EvidenceComment = {
   text: string
   /** 다른 계정 댓글에도 똑같이 나온 표현. 앞에서부터 순서대로 오고 겹치지 않는다 */
   commonExpressions: TextRange[]
+  /** 관련 법령이 있는 표현. 앞에서부터 순서대로 오고 겹치지 않는다 */
+  lawExpressions: LawExpression[]
 }
 
 export type CommentEvidence = EvidencePage<EvidenceComment>

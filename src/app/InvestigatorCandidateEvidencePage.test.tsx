@@ -26,6 +26,7 @@ const COMMENTS: CommentEvidence = {
       similarity: 0.94,
       text: '저도 이거 쓰고 진정됐어요 추천',
       commonExpressions: [{ start: 3, end: 14 }],
+      lawExpressions: [],
     },
     {
       commentId: 'cm_2',
@@ -35,6 +36,7 @@ const COMMENTS: CommentEvidence = {
       similarity: null,
       text: '좋아요',
       commonExpressions: [],
+      lawExpressions: [],
     },
   ],
   page: 0,
@@ -238,8 +240,12 @@ it('다음 페이지를 불러오고, 후보 상세로 돌아가도 보던 목�
 
   await screen.findByText('계정 A')
   fireEvent.click(screen.getByRole('button', { name: '다음 페이지' }))
+  // 1페이지의 '다음 있음'으로 3페이지 번호를 만들지 않는다.
+  expect(screen.getByText('계정 A').closest('[inert]')).not.toBeNull()
+  expect(screen.queryByText('3')).not.toBeInTheDocument()
   await vi.waitFor(() => expect(requests).toContain('comments?page=1&size=5'))
-  await vi.waitFor(() => expect(screen.getByRole('button', { name: '다음 페이지' })).toBeDisabled())
+  await vi.waitFor(() => expect(screen.getByText('계정 A').closest('[inert]')).toBeNull())
+  expect(screen.getByRole('button', { name: '다음 페이지' })).toBeDisabled()
 
   fireEvent.click(screen.getByRole('link', { name: '후보 상세로 돌아가기' }))
   expect(await screen.findByText('후보 상세')).toBeInTheDocument()
@@ -273,4 +279,21 @@ it('후보 번호가 숫자가 아니면 요청하지 않고 찾을 수 없다�
 
   expect(await screen.findByRole('alert')).toHaveTextContent('조사 후보를 찾을 수 없습니다')
   expect(requests).toEqual([])
+})
+
+it('조회가 서버 오류로 실패해도 열람 기록이 겹치지 않게 자동으로 다시 요청하지 않는다', async () => {
+  let count = 0
+  server.use(
+    http.get(`${EVIDENCE_PATH}/comments`, () => {
+      count += 1
+      return HttpResponse.json(
+        { code: 'INTERNAL_ERROR', message: '오류', errors: [], traceId: 't-1' },
+        { status: 500 },
+      )
+    }),
+  )
+  renderAt('12')
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('증거를 불러오지 못했습니다')
+  expect(count).toBe(1)
 })
