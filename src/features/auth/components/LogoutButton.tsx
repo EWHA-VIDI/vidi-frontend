@@ -18,12 +18,12 @@ export function LogoutButton() {
     }
   }
   return (
-    <div className="mt-8">
+    <div className="mt-5">
       <button
         type="button"
         disabled={pending}
         onClick={handleLogout}
-        className="rounded-lg border border-line bg-white px-5 py-3 font-semibold text-primary-700 hover:bg-primary-100"
+        className="w-full rounded-xl border border-line bg-white px-5 py-3 font-semibold text-primary-700 hover:bg-primary-100"
       >
         {pending ? '로그아웃 중…' : '로그아웃'}
       </button>
