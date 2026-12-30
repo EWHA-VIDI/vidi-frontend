@@ -11,8 +11,8 @@ import { AuthLayout } from '@/features/auth/components/AuthLayout'
 import { signupSchema } from '@/features/auth/schemas/signupSchema'
 import { useAuthStore } from '@/stores/authStore'
 
-const inputClass = 'mt-1 block w-full rounded-lg border border-line px-3 py-2.5'
-const actionClass = 'rounded-lg bg-[#1f06ac] px-4 py-2.5 font-medium text-white disabled:opacity-50'
+const inputClass = 'mt-2 h-11 block w-full rounded-lg border border-line px-3 py-2.5'
+const actionClass = 'rounded-lg bg-brand px-4 py-2.5 font-medium text-white disabled:opacity-50'
 type Values = z.infer<typeof signupSchema>
 function message(error: unknown) {
   return error instanceof Error ? error.message : '요청을 처리하지 못했습니다.'
@@ -116,8 +116,9 @@ export function SignUpPage() {
   }
   return (
     <AuthLayout>
-      <h1 className="text-2xl font-bold">{reapply ? '가입 재신청' : '회원가입'}</h1>
-      <p className="mb-5 mt-1 text-sm text-ink-500">관리자 승인 후 이용 가능</p>
+      <div className="mx-auto max-w-[400px]">
+      <h1 className="text-center text-[28px] font-semibold">{reapply ? '가입 재신청' : '회원가입'}</h1>
+      <p className="mb-5 mt-2 text-center text-base text-ink-500">관리자 승인 후 이용 가능</p>
       <form
         className="space-y-3"
         onSubmit={
@@ -134,7 +135,7 @@ export function SignUpPage() {
             : (event) => void handleSubmit(apply)(event)
         }
       >
-        <fieldset disabled={busy || isSubmitting || accepted} className="space-y-3">
+        <fieldset disabled={busy || isSubmitting || accepted} className="space-y-4">
           {!reapply && (
             <label className="block">
               이름
@@ -147,7 +148,7 @@ export function SignUpPage() {
           </label>
           {!reapply && (
             <>
-              <label className="block">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2"><label className="block">
                 이메일
                 <input
                   type="email"
@@ -165,11 +166,12 @@ export function SignUpPage() {
               </label>
               <button className={actionClass} type="button" onClick={() => void verify(true)}>
                 인증 요청
-              </button>
-              <label className="block">
+              </button></div>
+              <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2"><label className="block">
                 인증 코드
                 <input
                   inputMode="numeric"
+                  style={{paddingRight: '3.5rem'}}
                   className={inputClass}
                   maxLength={6}
                   placeholder="메일로 받은 6자리 코드"
@@ -178,7 +180,7 @@ export function SignUpPage() {
                 />
               </label>
               {deadline > 0 && (
-                <span>
+                <span className="pointer-events-none absolute bottom-3 right-[78px] text-sm text-brand">
                   {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}{' '}
                 </span>
               )}
@@ -189,7 +191,7 @@ export function SignUpPage() {
                 onClick={() => void verify(false)}
               >
                 확인
-              </button>
+              </button></div>
               {(['password', 'confirm'] as const).map((key) => (
                 <label key={key} className="block">
                   {key === 'password' ? '비밀번호' : '비밀번호 확인'}
@@ -211,7 +213,7 @@ export function SignUpPage() {
             <input
               type="file"
               accept=".pdf,application/pdf"
-              className={inputClass}
+              className="peer sr-only"
               onChange={(e) => {
                 const f = e.target.files?.[0]
                 if (f && (!/\.pdf$/i.test(f.name) || (f.type && f.type !== 'application/pdf'))) {
@@ -224,6 +226,7 @@ export function SignUpPage() {
                 }
               }}
             />
+            <span className="mt-2 flex h-[60px] cursor-pointer items-center justify-center rounded-lg border border-dashed border-line peer-focus-visible:outline">{file?.name || 'PDF 첨부'}</span>
           </label>
           {Object.entries(errors).map(([key, error]) => (
             <p key={key} className="text-danger" role="alert">
@@ -237,6 +240,7 @@ export function SignUpPage() {
       <Link className="mt-3 block text-center" to={ROUTES.login}>
         로그인
       </Link>
+      </div>
     </AuthLayout>
   )
 }
