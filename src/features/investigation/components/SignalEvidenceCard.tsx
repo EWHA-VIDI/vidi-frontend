@@ -1,7 +1,9 @@
 import type { CandidateSignals } from '@/features/investigation/types/investigation'
+import { cn } from '@/lib/cn'
 
 type SignalEvidenceCardProps = {
   signals: CandidateSignals
+  hasBorder: boolean
 }
 
 const SIGNAL_ROWS = [
@@ -11,9 +13,14 @@ const SIGNAL_ROWS = [
 ] as const
 
 /** 신호별 점수와 수치 근거. 점수가 없는 신호는 0점으로 읽히지 않게 막대 없이 '점수 없음'으로 보여 준다. */
-export function SignalEvidenceCard({ signals }: SignalEvidenceCardProps) {
+export function SignalEvidenceCard({ signals, hasBorder }: SignalEvidenceCardProps) {
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-5.5 pt-5 pb-5.5">
+    <section
+      className={cn(
+        'flex flex-col gap-3 rounded-2xl border bg-surface px-5.5 pt-5 pb-5.5',
+        hasBorder ? 'border-line' : 'border-transparent',
+      )}
+    >
       <h2 className="text-body font-semibold text-ink-900">신호별 점수</h2>
       <ul className="flex flex-col gap-3">
         {SIGNAL_ROWS.map(({ key, label }) => {

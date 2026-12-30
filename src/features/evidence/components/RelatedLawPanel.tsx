@@ -12,7 +12,7 @@ type RelatedLawPanelProps = {
   onRetry: () => void
 }
 
-const SUBTITLE_CLASS = 'text-[0.8125rem] leading-normal font-medium text-ink-500'
+const SUBTITLE_CLASS = 'text-label font-medium text-ink-500'
 
 /** 댓글의 관련 표현과 참고 조항. 조회에 실패해도 증거 탭은 그대로 두고 이 영역만 다시 부른다. */
 export function RelatedLawPanel({
@@ -28,7 +28,7 @@ export function RelatedLawPanel({
       className="flex flex-col gap-3 rounded-2xl bg-canvas px-5 pt-5 pb-4.5"
     >
       <div className="flex flex-col gap-1">
-        <h2 id="related-law-title" className="text-[0.9375rem] leading-normal font-semibold">
+        <h2 id="related-law-title" className="text-body-s font-semibold">
           관련 법령
         </h2>
         {laws ? (
@@ -65,9 +65,9 @@ export function RelatedLawPanel({
               <li key={law.url} className="flex items-center gap-2 px-4 py-3">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <p className="text-caption leading-normal font-semibold text-ink-900">
-                    {law.name} {law.article}
+                    {law.title}
                   </p>
-                  <p className="text-xs leading-normal text-ink-500">{law.summary}</p>
+                  <p className="text-xs leading-normal text-ink-500">{law.name}</p>
                 </div>
                 <LawLink law={law} label="원문" />
               </li>
@@ -77,7 +77,7 @@ export function RelatedLawPanel({
       ) : isError ? (
         <div role="alert" className="flex flex-col items-start gap-3">
           <p className="text-xs text-danger">
-            관련 법령을 불러오지 못했습니다. 댓글, 시간, 계정 정보는 그대로 볼 수 있습니다.
+            관련 법령을 불러오지 못했습니다. 댓글·시간·계정 정보는 그대로 볼 수 있습니다.
           </p>
           <Button
             variant="secondary"

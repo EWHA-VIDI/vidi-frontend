@@ -8,8 +8,9 @@ import type { LawMatch } from '@/features/evidence/types/relatedLaw'
 type CommentEvidencePanelProps = {
   evidence: CommentEvidence
   page: number
+  isPlaceholderData: boolean
   onPageChange: (page: number) => void
-  /** 댓글에 표시할 관련 법령 표현. 법령을 불러오지 못했으면 빈 배열 */
+  /** 댓글의 법령 표현을 눌러 고를 조항. 법령을 불러오지 못했으면 빈 배열 */
   lawMatches: readonly LawMatch[]
   selectedLawType?: string
   onSelectLaw: (type: string) => void
@@ -18,6 +19,7 @@ type CommentEvidencePanelProps = {
 export function CommentEvidencePanel({
   evidence,
   page,
+  isPlaceholderData,
   onPageChange,
   lawMatches,
   selectedLawType,
@@ -49,6 +51,7 @@ export function CommentEvidencePanel({
               <EvidenceCommentText
                 text={comment.text}
                 commonExpressions={comment.commonExpressions}
+                lawExpressions={comment.lawExpressions}
                 lawMatches={lawMatches}
                 selectedLawType={selectedLawType}
                 onSelectLaw={onSelectLaw}
@@ -57,7 +60,11 @@ export function CommentEvidencePanel({
           ))}
         </ul>
       )}
-      <EvidencePagination page={page} hasNext={evidence.hasNext} onChange={onPageChange} />
+      <EvidencePagination
+        page={page}
+        hasNext={evidence.hasNext && !isPlaceholderData}
+        onChange={onPageChange}
+      />
     </div>
   )
 }

@@ -12,13 +12,16 @@ export function InvestigatorCandidateListPage() {
     tabs: INVESTIGATION_CANDIDATE_TABS.map((option) => option.value),
     sorts: ['FORWARDED_AT'],
   })
-  const { data, error, isFetching, refetch } = useInvestigationCandidates({ tab, page })
+  const { data, error, isFetching, isPlaceholderData, refetch } = useInvestigationCandidates({
+    tab,
+    page,
+  })
   useClampPage(page, data?.totalPages ?? 0, setPage)
 
   return (
     <>
       <PageHeader title="조사 후보" />
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-1 flex-col gap-5">
         <FilterTabs
           label="조사 상태"
           options={INVESTIGATION_CANDIDATE_TABS}
@@ -31,6 +34,7 @@ export function InvestigatorCandidateListPage() {
           data={data}
           errorMessage={error?.message}
           isFetching={isFetching}
+          isPlaceholderData={isPlaceholderData}
           onPageChange={setPage}
           onRetry={() => void refetch()}
         />

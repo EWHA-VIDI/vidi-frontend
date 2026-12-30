@@ -27,6 +27,7 @@ const COMMENTS: CommentEvidence = {
       similarity: 0.94,
       text: '저도 이거 쓰고 진정됐어요 추천',
       commonExpressions: [{ start: 3, end: 14 }],
+      lawExpressions: [{ start: 9, end: 14, type: '의약품 오인 표현' }],
     },
     {
       commentId: 'cm_2',
@@ -36,6 +37,7 @@ const COMMENTS: CommentEvidence = {
       similarity: null,
       text: '좋아요',
       commonExpressions: [],
+      lawExpressions: [],
     },
   ],
   page: 0,
@@ -98,7 +100,8 @@ const LAWS: RelatedLaws = {
     {
       name: '추천ㆍ보증 등에 관한 표시ㆍ광고 심사지침',
       article: 'Ⅳ. 일반원칙 제2호',
-      summary: '경제적 이해관계 공개',
+      title: '경제적 이해관계 공개',
+      summary: '경제적 이해관계를 공개하지 않으면 부당한 표시ㆍ광고에 해당될 수 있음',
       url: 'https://www.law.go.kr/행정규칙/추천ㆍ보증등에관한표시ㆍ광고심사지침',
     },
   ],
@@ -189,7 +192,10 @@ it('댓글 탭에 계정 라벨, 경과 시간, 유사도와 공통 표현을 �
   expect(first).toHaveTextContent('영상 업로드 27분 후')
   expect(first).toHaveTextContent('유사도 94%')
   expect(first).toHaveTextContent('저도 이거 쓰고 진정됐어요 추천')
-  expect(first?.querySelector('mark')).toHaveTextContent(/^이거 쓰고 진정됐어요$/)
+  expect([...(first?.querySelectorAll('mark') ?? [])].map((mark) => mark.textContent)).toEqual([
+    '이거 쓰고 ',
+    '진정됐어요',
+  ])
 
   expect(second).toHaveTextContent('작성자 정보 없음')
   expect(second).toHaveTextContent('영상 업로드 1일 후')
@@ -285,8 +291,12 @@ it('다음 페이지를 불러오고, 후보 상세로 돌아가도 보던 목�
 
   await screen.findByText('계정 A')
   fireEvent.click(screen.getByRole('button', { name: '다음 페이지' }))
+  // 1페이지의 '다음 있음'으로 3페이지 번호를 만들지 않는다.
+  expect(screen.getByText('계정 A').closest('[inert]')).not.toBeNull()
+  expect(screen.queryByText('3')).not.toBeInTheDocument()
   await vi.waitFor(() => expect(requests).toContain('comments?page=1&size=5'))
-  await vi.waitFor(() => expect(screen.getByRole('button', { name: '다음 페이지' })).toBeDisabled())
+  await vi.waitFor(() => expect(screen.getByText('계정 A').closest('[inert]')).toBeNull())
+  expect(screen.getByRole('button', { name: '다음 페이지' })).toBeDisabled()
 
   fireEvent.click(screen.getByRole('link', { name: '후보 상세로 돌아가기' }))
   expect(await screen.findByText('후보 상세')).toBeInTheDocument()
@@ -334,6 +344,10 @@ it('찾은 표현에 참고 조항과 원문 링크를 보여 주고, 댓글에�
             ...COMMENTS.content[0],
             text: '이거 쓰고 여드름이 없어졌어요 내돈내산',
             commonExpressions: [{ start: 3, end: 17 }],
+            lawExpressions: [
+              { start: 6, end: 16, type: '의약품 오인 표현' },
+              { start: 17, end: 21, type: '직접 구매 주장' },
+            ],
           },
         ],
       }),
@@ -369,7 +383,7 @@ it('찾은 표현이 없으면 판정 결과가 아니라고 안내하고 공통
 
   expect(await screen.findByText(/일치하는 표현을 찾지 못했습니다/)).toBeInTheDocument()
   const common = screen.getByRole('list', { name: '공통 법령' })
-  expect(common).toHaveTextContent('추천ㆍ보증 등에 관한 표시ㆍ광고 심사지침 Ⅳ. 일반원칙 제2호')
+  expect(common).toHaveTextContent('경제적 이해관계 공개추천ㆍ보증 등에 관한 표시ㆍ광고 심사지침')
 })
 
 it('법령 조회만 실패하면 증거는 그대로 두고 법령만 다시 불러온다', async () => {
@@ -386,9 +400,28 @@ it('법령 조회만 실패하면 증거는 그대로 두고 법령만 다시 �
 
   expect(await screen.findByRole('alert')).toHaveTextContent('관련 법령을 불러오지 못했습니다.')
   expect(await screen.findByText('계정 A')).toBeInTheDocument()
+  // 고를 조항이 없으면 표현을 표시만 하고 버튼으로 만들지 않는다.
+  expect(screen.queryByRole('button', { name: '진정됐어요' })).not.toBeInTheDocument()
 
   mockLaws(LAWS)
   fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }))
   expect(await screen.findByText('의약품 오인 표현')).toBeInTheDocument()
   expect(requests).toEqual(['comments?page=0&size=5'])
+})
+
+it('조회가 서버 오류로 실패해도 열람 기록이 겹치지 않게 자동으로 다시 요청하지 않는다', async () => {
+  let count = 0
+  server.use(
+    http.get(`${EVIDENCE_PATH}/comments`, () => {
+      count += 1
+      return HttpResponse.json(
+        { code: 'INTERNAL_ERROR', message: '오류', errors: [], traceId: 't-1' },
+        { status: 500 },
+      )
+    }),
+  )
+  renderAt('12')
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('증거를 불러오지 못했습니다')
+  expect(count).toBe(1)
 })

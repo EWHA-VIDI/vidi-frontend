@@ -22,7 +22,7 @@ export function LawMatchCard({ match, isSelected }: LawMatchCardProps) {
         <span className="font-semibold text-ink-900">{type}</span>
         <span className="text-ink-500">{count}건</span>
       </p>
-      <p className="text-[0.8125rem] leading-normal text-ink-500">
+      <p className="text-label text-ink-500">
         {law.name} {law.article}
       </p>
       <p className="text-ink-700">{law.summary}</p>
@@ -30,7 +30,7 @@ export function LawMatchCard({ match, isSelected }: LawMatchCardProps) {
         {expressions.map((expression) => (
           <li
             key={expression.text}
-            className="rounded-sm bg-canvas px-1.5 py-px text-[0.8125rem] leading-normal font-medium wrap-anywhere text-brand"
+            className="rounded-sm bg-canvas px-1.5 py-px text-label font-medium wrap-anywhere text-brand"
           >
             {expression.text}
           </li>

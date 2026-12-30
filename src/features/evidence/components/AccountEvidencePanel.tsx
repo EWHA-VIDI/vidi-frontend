@@ -8,10 +8,16 @@ import { cn } from '@/lib/cn'
 type AccountEvidencePanelProps = {
   evidence: AccountEvidence
   page: number
+  isPlaceholderData: boolean
   onPageChange: (page: number) => void
 }
 
-export function AccountEvidencePanel({ evidence, page, onPageChange }: AccountEvidencePanelProps) {
+export function AccountEvidencePanel({
+  evidence,
+  page,
+  isPlaceholderData,
+  onPageChange,
+}: AccountEvidencePanelProps) {
   return (
     <div className="flex flex-col gap-4">
       {evidence.content.length === 0 ? (
@@ -46,7 +52,11 @@ export function AccountEvidencePanel({ evidence, page, onPageChange }: AccountEv
         </ul>
       )}
       {page > 1 || evidence.hasNext ? (
-        <EvidencePagination page={page} hasNext={evidence.hasNext} onChange={onPageChange} />
+        <EvidencePagination
+          page={page}
+          hasNext={evidence.hasNext && !isPlaceholderData}
+          onChange={onPageChange}
+        />
       ) : null}
     </div>
   )

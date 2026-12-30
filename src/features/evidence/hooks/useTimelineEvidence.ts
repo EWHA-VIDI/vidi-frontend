@@ -16,5 +16,7 @@ export function useTimelineEvidence(candidateId: number, { enabled }: { enabled:
     gcTime: 0,
     staleTime: 0,
     refetchOnReconnect: false,
+    // 응답만 끊긴 요청을 다시 보내면 열람 기록이 두 건 남으므로 자동으로 재시도하지 않는다.
+    retry: false,
   })
 }
