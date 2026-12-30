@@ -13,6 +13,7 @@ import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RouteErrorPage } from '@/pages/RouteErrorPage'
 import { SignUpPage } from '@/pages/SignUpPage'
+import { UserManagementPage } from '@/pages/UserManagementPage'
 
 export const routes: RouteObject[] = [
   {
@@ -45,7 +46,7 @@ export const routes: RouteObject[] = [
               { path: ROUTES.adminReviews, element: <ComingSoonPage title="검토 이력" /> },
               { path: ROUTES.adminFeedback, element: <ComingSoonPage title="피드백" /> },
               { path: ROUTES.adminApplications, element: <ComingSoonPage title="가입 심사" /> },
-              { path: ROUTES.adminUsers, element: <ComingSoonPage title="사용자 관리" /> },
+              { path: ROUTES.adminUsers, element: <UserManagementPage /> },
               { path: ROUTES.adminAccessLogs, element: <ComingSoonPage title="열람 기록" /> },
             ],
           },
