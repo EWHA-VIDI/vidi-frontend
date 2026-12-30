@@ -117,129 +117,137 @@ export function SignUpPage() {
   return (
     <AuthLayout>
       <div className="mx-auto max-w-[400px]">
-      <h1 className="text-center text-[28px] font-semibold">{reapply ? '가입 재신청' : '회원가입'}</h1>
-      <p className="mb-5 mt-2 text-center text-base text-ink-500">관리자 승인 후 이용 가능</p>
-      <form
-        className="space-y-3"
-        onSubmit={
-          reapply
-            ? async (e) => {
-                e.preventDefault()
-                setBusy(true)
-                try {
-                  await apply()
-                } finally {
-                  setBusy(false)
+        <h1 className="text-center text-[28px] font-semibold">
+          {reapply ? '가입 재신청' : '회원가입'}
+        </h1>
+        <p className="mb-5 mt-2 text-center text-base text-ink-500">관리자 승인 후 이용 가능</p>
+        <form
+          className="space-y-3"
+          onSubmit={
+            reapply
+              ? async (e) => {
+                  e.preventDefault()
+                  setBusy(true)
+                  try {
+                    await apply()
+                  } finally {
+                    setBusy(false)
+                  }
                 }
-              }
-            : (event) => void handleSubmit(apply)(event)
-        }
-      >
-        <fieldset disabled={busy || isSubmitting || accepted} className="space-y-4">
-          {!reapply && (
+              : (event) => void handleSubmit(apply)(event)
+          }
+        >
+          <fieldset disabled={busy || isSubmitting || accepted} className="space-y-4">
+            {!reapply && (
+              <label className="block">
+                이름
+                <input className={inputClass} {...register('name')} maxLength={20} required />
+              </label>
+            )}
             <label className="block">
-              이름
-              <input className={inputClass} {...register('name')} maxLength={20} required />
+              소속 기관
+              <input className={inputClass} {...register('organization')} maxLength={50} required />
             </label>
-          )}
-          <label className="block">
-            소속 기관
-            <input className={inputClass} {...register('organization')} maxLength={50} required />
-          </label>
-          {!reapply && (
-            <>
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2"><label className="block">
-                이메일
-                <input
-                  type="email"
-                  className={inputClass}
-                  {...register('email', {
-                    onChange: () => {
-                      setTicket(null)
-                      setSentTo('')
-                      setDeadline(0)
-                      setCode('')
-                    },
-                  })}
-                  required
-                />
-              </label>
-              <button className={actionClass} type="button" onClick={() => void verify(true)}>
-                인증 요청
-              </button></div>
-              <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2"><label className="block">
-                인증 코드
-                <input
-                  inputMode="numeric"
-                  style={{paddingRight: '3.5rem'}}
-                  className={inputClass}
-                  maxLength={6}
-                  placeholder="메일로 받은 6자리 코드"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                />
-              </label>
-              {deadline > 0 && (
-                <span className="pointer-events-none absolute bottom-3 right-[78px] text-sm text-brand">
-                  {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}{' '}
-                </span>
-              )}
-              <button
-                className={actionClass}
-                type="button"
-                disabled={!sentTo || remaining === 0 || !!ticket || !/^\d{6}$/.test(code)}
-                onClick={() => void verify(false)}
-              >
-                확인
-              </button></div>
-              {(['password', 'confirm'] as const).map((key) => (
-                <label key={key} className="block">
-                  {key === 'password' ? '비밀번호' : '비밀번호 확인'}
-                  <input
-                    className={inputClass}
-                    type="password"
-                    autoComplete="new-password"
-                    {...register(key)}
-                    placeholder={
-                      key === 'password' ? '영문, 숫자, 특수문자 포함 10자 이상' : '한 번 더 입력'
-                    }
-                  />
-                </label>
-              ))}
-            </>
-          )}
-          <label className="block">
-            소속 확인 서류
-            <input
-              type="file"
-              accept=".pdf,application/pdf"
-              className="peer sr-only"
-              onChange={(e) => {
-                const f = e.target.files?.[0]
-                if (f && (!/\.pdf$/i.test(f.name) || (f.type && f.type !== 'application/pdf'))) {
-                  e.target.value = ''
-                  setFile(null)
-                  setNotice('PDF 파일만 첨부할 수 있습니다.')
-                } else {
-                  setFile(f ?? null)
-                  setNotice('')
-                }
-              }}
-            />
-            <span className="mt-2 flex h-[60px] cursor-pointer items-center justify-center rounded-lg border border-dashed border-line peer-focus-visible:outline">{file?.name || 'PDF 첨부'}</span>
-          </label>
-          {Object.entries(errors).map(([key, error]) => (
-            <p key={key} className="text-danger" role="alert">
-              {error.message}
-            </p>
-          ))}
-          <button className={actionClass + ' w-full'}>가입 신청</button>
-        </fieldset>
-        {notice && <p role="status">{notice}</p>}
-      </form>
-      <Link className="mt-3 block text-center" to={ROUTES.login}>
-        로그인
-      </Link>
+            {!reapply && (
+              <>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+                  <label className="block">
+                    이메일
+                    <input
+                      type="email"
+                      className={inputClass}
+                      {...register('email', {
+                        onChange: () => {
+                          setTicket(null)
+                          setSentTo('')
+                          setDeadline(0)
+                          setCode('')
+                        },
+                      })}
+                      required
+                    />
+                  </label>
+                  <button className={actionClass} type="button" onClick={() => void verify(true)}>
+                    인증 요청
+                  </button>
+                </div>
+                <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+                  <label className="block">
+                    인증 코드
+                    <input
+                      inputMode="numeric"
+                      style={{ paddingRight: '3.5rem' }}
+                      className={inputClass}
+                      maxLength={6}
+                      placeholder="메일로 받은 6자리 코드"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                    />
+                  </label>
+                  {deadline > 0 && (
+                    <span className="pointer-events-none absolute bottom-3 right-[78px] text-sm text-brand">
+                      {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}{' '}
+                    </span>
+                  )}
+                  <button
+                    className={actionClass}
+                    type="button"
+                    disabled={!sentTo || remaining === 0 || !!ticket || !/^\d{6}$/.test(code)}
+                    onClick={() => void verify(false)}
+                  >
+                    확인
+                  </button>
+                </div>
+                {(['password', 'confirm'] as const).map((key) => (
+                  <label key={key} className="block">
+                    {key === 'password' ? '비밀번호' : '비밀번호 확인'}
+                    <input
+                      className={inputClass}
+                      type="password"
+                      autoComplete="new-password"
+                      {...register(key)}
+                      placeholder={
+                        key === 'password' ? '영문, 숫자, 특수문자 포함 10자 이상' : '한 번 더 입력'
+                      }
+                    />
+                  </label>
+                ))}
+              </>
+            )}
+            <label className="block">
+              소속 확인 서류
+              <input
+                type="file"
+                accept=".pdf,application/pdf"
+                className="peer sr-only"
+                onChange={(e) => {
+                  const f = e.target.files?.[0]
+                  if (f && (!/\.pdf$/i.test(f.name) || (f.type && f.type !== 'application/pdf'))) {
+                    e.target.value = ''
+                    setFile(null)
+                    setNotice('PDF 파일만 첨부할 수 있습니다.')
+                  } else {
+                    setFile(f ?? null)
+                    setNotice('')
+                  }
+                }}
+              />
+              <span className="mt-2 flex h-[60px] cursor-pointer items-center justify-center rounded-lg border border-dashed border-line peer-focus-visible:outline">
+                {file?.name || 'PDF 첨부'}
+              </span>
+            </label>
+            {Object.entries(errors).map(([key, error]) => (
+              <p key={key} className="text-danger" role="alert">
+                {error.message}
+              </p>
+            ))}
+            <button className={actionClass + ' w-full'}>가입 신청</button>
+          </fieldset>
+          {notice && <p role="status">{notice}</p>}
+        </form>
+        <Link className="mt-3 block text-center" to={ROUTES.login}>
+          로그인
+        </Link>
       </div>
     </AuthLayout>
   )
