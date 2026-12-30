@@ -68,8 +68,8 @@ export function MyAccountPage() {
           </Button>
         </section>
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-2">
-          <section className="rounded-lg border border-line p-6">
+        <div className="grid max-w-[912px] items-start gap-8 lg:grid-cols-2">
+          <section className="rounded-lg border border-line bg-white p-7">
             <h2 className="mb-5 text-xl font-semibold">소속 정보</h2>
             {account.isPending ? (
               <p role="status">정보를 불러오는 중입니다.</p>
@@ -144,7 +144,7 @@ export function MyAccountPage() {
             )}
             {notice && <p role="status">{notice}</p>}
           </section>
-          <section className="rounded-lg border border-line p-6">
+          <section className="rounded-lg border border-line bg-white p-7">
             <h2 className="mb-5 text-xl font-semibold">비밀번호 변경</h2>
             <Form form={form} onSubmit={submit} className="space-y-4">
               <FormInput
@@ -171,7 +171,7 @@ export function MyAccountPage() {
               {form.formState.errors.root && (
                 <p role="alert">{form.formState.errors.root.message}</p>
               )}
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+              <Button className="w-full" type="submit" disabled={form.formState.isSubmitting}>
                 비밀번호 변경
               </Button>
             </Form>
