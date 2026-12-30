@@ -3,6 +3,7 @@
 
 /* Initial values only; the theme owner finalizes these in VIDI-33. */
 @theme {
+  --color-brand: #1f06ac;
   --color-ink-950: #11101c;
   --color-ink-700: #39374a;
   --color-ink-500: #716e82;
