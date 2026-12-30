@@ -5,6 +5,7 @@ import { AuthLayout } from '@/features/auth/components/AuthLayout'
 import { LogoutButton } from '@/features/auth/components/LogoutButton'
 import { useAccountStatus } from '@/features/auth/hooks/useAccountStatus'
 import { getRoleDestination } from '@/features/auth/hooks/useLoginRedirectPath'
+import { getApiError } from '@/lib/apiError'
 import { formatKoreanDateTime } from '@/lib/date'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -20,7 +21,7 @@ function date(value?: string | null) {
 
 function StatusDetails({ initial }: { initial: Inactive }) {
   const version = useAuthStore((s) => s.sessionVersion)
-  const { data, isPending, isError, refetch } = useAccountStatus(version)
+  const { data, isPending, isError, error, refetch } = useAccountStatus(version)
   const status = data && data.status !== 'ACTIVE' ? data.status : initial
   const facts =
     status === 'PENDING'
@@ -40,7 +41,7 @@ function StatusDetails({ initial }: { initial: Inactive }) {
           ]
   return (
     <AuthLayout>
-      <h1 className="mb-5 text-2xl font-bold">
+      <h1 className="mb-5 text-[26px] font-semibold tracking-[-0.02em] text-[#1c1c1f]">
         {data?.status === 'ACTIVE' ? '가입 승인 완료' : titles[status]}
       </h1>
       {data?.status === 'ACTIVE' ? (
@@ -50,7 +51,7 @@ function StatusDetails({ initial }: { initial: Inactive }) {
           {isPending && <p role="status">계정 정보를 불러오는 중입니다.</p>}
           {isError && (
             <p role="alert">
-              계정 정보를 불러오지 못했습니다.{' '}
+              {getApiError(error)?.message || '계정 정보를 불러오지 못했습니다.'}{' '}
               <button onClick={() => void refetch()} className="underline">
                 다시 시도
               </button>
@@ -59,18 +60,18 @@ function StatusDetails({ initial }: { initial: Inactive }) {
           {data && (
             <>
               {status !== 'PENDING' && (
-                <div className="mb-4 rounded-xl bg-[#f5f5f5] p-4">
-                  <h2 className="mb-1 text-sm font-semibold text-[#1f06ac]">
+                <div className="mb-5 rounded-xl bg-zinc-100 p-[18px]">
+                  <h2 className="mb-1 text-base font-semibold text-brand">
                     {status === 'REJECTED' ? '반려 사유' : '문의 방법'}
                   </h2>
-                  <p className="whitespace-pre-wrap break-words">
+                  <p className="whitespace-pre-wrap break-words text-zinc-700">
                     {status === 'REJECTED'
                       ? data.rejectReason || '등록된 반려 사유가 없습니다.'
-                      : data.contact || '소속 기관 관리자에게 문의해 주세요.'}
+                      : data.contact || '관리자에게 문의해 주세요.'}
                   </p>
                 </div>
               )}
-              <dl className="space-y-2 rounded-xl border border-line p-4">
+              <dl className="space-y-[10px] rounded-xl border border-line p-[18px] text-sm">
                 {facts.map(([label, value]) => (
                   <div key={label} className="flex justify-between gap-4">
                     <dt className="shrink-0 text-ink-500">{label}</dt>
@@ -82,7 +83,7 @@ function StatusDetails({ initial }: { initial: Inactive }) {
                 <Link
                   to={ROUTES.signup}
                   state={{ reapply: true }}
-                  className="mt-5 block rounded-xl bg-[#1f06ac] p-3 text-center font-semibold text-white"
+                  className="mt-5 block rounded-xl bg-brand p-3 text-center font-semibold text-white"
                 >
                   다시 신청하기
                 </Link>
@@ -91,7 +92,7 @@ function StatusDetails({ initial }: { initial: Inactive }) {
           )}
         </>
       )}
-      <LogoutButton />
+      <LogoutButton variant={status === 'REJECTED' ? 'text' : 'block'} />
     </AuthLayout>
   )
 }

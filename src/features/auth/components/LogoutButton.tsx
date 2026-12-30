@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { logout } from '@/api/authSession'
 import { getAuthError } from '@/features/auth/api/authError'
 
-export function LogoutButton() {
+export function LogoutButton({ variant = 'default' }: { variant?: 'default' | 'block' | 'text' }) {
   const [pending, setPending] = useState(false)
   const [failure, setFailure] = useState<ReturnType<typeof getAuthError>>()
   async function handleLogout() {
@@ -18,12 +18,16 @@ export function LogoutButton() {
     }
   }
   return (
-    <div className="mt-5">
+    <div className={variant === 'default' ? 'mt-8' : 'mt-[18px] text-center'}>
       <button
         type="button"
         disabled={pending}
         onClick={handleLogout}
-        className="w-full rounded-xl border border-line bg-white px-5 py-3 font-semibold text-primary-700 hover:bg-primary-100"
+        className={
+          variant === 'text'
+            ? 'text-sm text-zinc-600 underline'
+            : `rounded-xl border border-line bg-white px-5 py-3 font-semibold text-brand hover:bg-primary-100 ${variant === 'block' ? 'w-full' : ''}`
+        }
       >
         {pending ? '로그아웃 중…' : '로그아웃'}
       </button>
