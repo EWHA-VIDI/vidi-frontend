@@ -106,7 +106,12 @@ export function logout() {
 }
 
 async function requestLogout() {
+  const { accessToken, sessionVersion } = useAuthStore.getState()
+  const target = accessToken && sessionSubject(accessToken)
   await refreshPromise
-  await authClient.post('/api/auth/logout')
-  clearSession()
+  if (useAuthStore.getState().sessionVersion !== sessionVersion) return
+  await authClient.post('/api/auth/logout', undefined, {
+    headers: target ? { 'X-VIDI-Login': target } : undefined,
+  })
+  if (useAuthStore.getState().sessionVersion === sessionVersion) clearSession()
 }

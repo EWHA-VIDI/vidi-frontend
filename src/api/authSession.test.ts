@@ -97,3 +97,20 @@ it('refresh 응답에 access token이 없으면 세션을 지우고 null을 돌�
   await expect(refreshAccessToken()).resolves.toBeNull()
   expect(useAuthStore.getState()).toMatchObject({ accessToken: null, role: null })
 })
+
+it('로그아웃은 요청한 로그인을 지정하고 응답 전에 바뀐 로컬 세션을 유지한다', async () => {
+  const subject = 'first-login'
+  const token = `header.${btoa(JSON.stringify({ sub: subject }))}.signature`
+  useAuthStore.getState().setSession(token, 'ADMIN', 'ACTIVE')
+  let target: string | null = null
+  server.use(
+    http.post('*/api/auth/logout', ({ request }) => {
+      target = request.headers.get('X-VIDI-Login')
+      useAuthStore.getState().setSession('replacement', 'INVESTIGATOR', 'ACTIVE')
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  await logout()
+  expect(target).toBe(subject)
+  expect(useAuthStore.getState().accessToken).toBe('replacement')
+})

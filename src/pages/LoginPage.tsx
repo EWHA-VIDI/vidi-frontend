@@ -61,6 +61,7 @@ export function LoginPage() {
                 {name === 'email' ? '이메일' : '비밀번호'}
               </label>
               <input
+                required
                 id={name}
                 type={name === 'email' ? 'email' : 'password'}
                 autoComplete={name === 'email' ? 'username' : 'current-password'}
