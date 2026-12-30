@@ -29,7 +29,11 @@ export function InvestigationCandidateDetailContent({
         </section>
         <div className="flex shrink-0 flex-col gap-4 xl:w-112">
           <AdminMemoCard memo={candidate.adminMemo} />
-          <SignalEvidenceCard signals={candidate.signals} />
+          {/* 피그마 I2-1처럼 결과를 저장한 뒤에는 조사 결과가 돋보이게 테두리를 뺀다. */}
+          <SignalEvidenceCard
+            signals={candidate.signals}
+            hasBorder={candidate.investigation === null}
+          />
           <MyInvestigationCard investigation={candidate.investigation} />
         </div>
       </div>
