@@ -76,21 +76,16 @@ export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionC
         return
       }
       const fieldErrors = getApiError(error)?.errors ?? []
-      const commentError = fieldErrors.find(({ field }) => field === 'comment')
-      const otherReasons = fieldErrors
-        .filter(({ field }) => field !== 'comment')
-        .map(({ reason }) => reason)
-      if (commentError) form.setError('comment', { message: commentError.reason })
-      if (otherReasons.length > 0) {
-        setFailureMessage(otherReasons.join(' '))
-        return
-      }
-      if (commentError) {
+      const reasons = fieldErrors.map(({ reason }) => reason).join(' ')
+      if (fieldErrors.some(({ field }) => field === 'comment')) {
         setPending(null)
+        form.setError('comment', { message: reasons })
         return
       }
       // TODO: apiClient에 5xx·네트워크 오류 전역 토스트가 연결되면 그 오류는 여기서 빼서 두 번 안내하지 않게 한다.
-      setFailureMessage(error instanceof ApiRequestError ? error.message : UNKNOWN_FAILURE_MESSAGE)
+      setFailureMessage(
+        reasons || (error instanceof ApiRequestError ? error.message : UNKNOWN_FAILURE_MESSAGE),
+      )
     } finally {
       setIsSubmitting(false)
     }

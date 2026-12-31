@@ -183,7 +183,10 @@ it('서버가 의견 칸을 거절하면 확인창을 닫고 칸 아래에 이�
   const data = {
     code: 'INVALID_INPUT',
     message: '입력값이 올바르지 않습니다.',
-    errors: [{ field: 'comment', reason: '의견이 너무 깁니다.' }],
+    errors: [
+      { field: 'comment', reason: '의견이 너무 깁니다.' },
+      { field: '', reason: '검토할 수 없는 후보입니다.' },
+    ],
     traceId: null,
   }
   renderCard(() => Promise.reject(new ApiRequestError(data.message, { status: 400, data })))
@@ -195,6 +198,6 @@ it('서버가 의견 칸을 거절하면 확인창을 닫고 칸 아래에 이�
 
   await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
   expect(screen.getByRole('textbox', { name: /검토 의견/ })).toHaveAccessibleDescription(
-    '의견이 너무 깁니다.',
+    '의견이 너무 깁니다. 검토할 수 없는 후보입니다.',
   )
 })
