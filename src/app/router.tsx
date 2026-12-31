@@ -1,13 +1,14 @@
 import type { RouteObject } from 'react-router-dom'
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import { ROUTES } from '@/constants/routes'
+import { AdminLayout } from '@/features/app-shell/components/AdminLayout'
+import { InvestigatorLayout } from '@/features/app-shell/components/InvestigatorLayout'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
-import { AdminPage } from '@/pages/AdminPage'
+import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { DevLayoutPage } from '@/pages/DevLayoutPage'
 import { DevUiPage } from '@/pages/DevUiPage'
 import { HomePage } from '@/pages/HomePage'
-import { InvestigatorPage } from '@/pages/InvestigatorPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RouteErrorPage } from '@/pages/RouteErrorPage'
@@ -33,8 +34,20 @@ export const routes: RouteObject[] = [
         element: <ProtectedRoute allowedRoles={['ADMIN']} />,
         children: [
           {
-            path: ROUTES.admin,
-            element: <AdminPage />,
+            element: <AdminLayout />,
+            children: [
+              { path: ROUTES.admin, element: <Navigate to={ROUTES.adminCandidates} replace /> },
+              { path: ROUTES.adminCandidates, element: <ComingSoonPage title="탐지 후보" /> },
+              {
+                path: ROUTES.adminCandidateDetail,
+                element: <ComingSoonPage title="탐지 후보 상세" />,
+              },
+              { path: ROUTES.adminReviews, element: <ComingSoonPage title="검토 이력" /> },
+              { path: ROUTES.adminFeedback, element: <ComingSoonPage title="피드백" /> },
+              { path: ROUTES.adminApplications, element: <ComingSoonPage title="가입 심사" /> },
+              { path: ROUTES.adminUsers, element: <ComingSoonPage title="사용자 관리" /> },
+              { path: ROUTES.adminAccessLogs, element: <ComingSoonPage title="열람 기록" /> },
+            ],
           },
         ],
       },
@@ -42,8 +55,18 @@ export const routes: RouteObject[] = [
         element: <ProtectedRoute allowedRoles={['INVESTIGATOR']} />,
         children: [
           {
-            path: ROUTES.investigator,
-            element: <InvestigatorPage />,
+            element: <InvestigatorLayout />,
+            children: [
+              {
+                path: ROUTES.investigator,
+                element: <Navigate to={ROUTES.investigatorCandidates} replace />,
+              },
+              {
+                path: ROUTES.investigatorCandidates,
+                element: <ComingSoonPage title="조사 후보" />,
+              },
+              { path: ROUTES.investigatorAccount, element: <ComingSoonPage title="내 계정" /> },
+            ],
           },
         ],
       },

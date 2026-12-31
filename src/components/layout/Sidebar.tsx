@@ -10,6 +10,8 @@ export type SidebarItem = {
   label: string
   icon: LucideIcon
   count?: number
+  /** 확인할 항목이 있으면 메뉴 오른쪽에 점을 표시한다 */
+  hasNotice?: boolean
   /** true면 하위 경로에서는 활성화하지 않는다. 다른 메뉴의 상위 경로인 메뉴에 쓴다 */
   end?: boolean
 }
@@ -22,7 +24,7 @@ export type SidebarSection = {
 type SidebarProps = {
   sections: readonly SidebarSection[]
   userName: string
-  userCaption: string
+  userCaption?: string
   onLogout: () => void
 }
 
@@ -54,11 +56,25 @@ export function Sidebar({ sections, userName, userCaption, onLogout }: SidebarPr
                   )
                 }
               >
-                <item.icon aria-hidden className="size-[18px] shrink-0" />
-                <span className="flex-1">{item.label}</span>
-                {item.count !== undefined ? (
-                  <span className="text-caption">{item.count}</span>
-                ) : null}
+                {({ isActive }) => (
+                  <>
+                    <item.icon aria-hidden className="size-[18px] shrink-0" />
+                    <span className="flex-1">{item.label}</span>
+                    {item.count !== undefined ? (
+                      <span className="text-caption">{item.count}</span>
+                    ) : null}
+                    {item.hasNotice ? (
+                      <span
+                        className={cn(
+                          'size-1.5 shrink-0 rounded-full',
+                          isActive ? 'bg-on-primary' : 'bg-brand',
+                        )}
+                      >
+                        <span className="sr-only">, 확인할 항목 있음</span>
+                      </span>
+                    ) : null}
+                  </>
+                )}
               </NavLink>
             ))}
           </div>
@@ -67,7 +83,7 @@ export function Sidebar({ sections, userName, userCaption, onLogout }: SidebarPr
       <div className="flex items-center gap-2 px-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-body font-semibold text-ink-900">{userName}</p>
-          <p className="truncate text-caption text-ink-500">{userCaption}</p>
+          {userCaption ? <p className="truncate text-caption text-ink-500">{userCaption}</p> : null}
         </div>
         <button
           type="button"

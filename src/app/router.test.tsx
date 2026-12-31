@@ -24,3 +24,32 @@ it.each([ROUTES.admin, ROUTES.investigator])(
     expect(router.state.location.state).toEqual({ from: path })
   },
 )
+
+it('관리자로 /admin에 들어오면 탐지 후보로 이동하고 관리자 메뉴만 보인다', async () => {
+  useAuthStore.getState().setSession('token', 'ADMIN')
+  const router = renderAt(ROUTES.admin)
+
+  expect(await screen.findByRole('heading', { name: '탐지 후보' })).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(ROUTES.adminCandidates)
+  for (const label of [
+    '탐지 후보',
+    '검토 이력',
+    '피드백',
+    '가입 심사',
+    '사용자 관리',
+    '열람 기록',
+  ]) {
+    expect(screen.getByRole('link', { name: label })).toBeInTheDocument()
+  }
+  expect(screen.queryByRole('link', { name: '내 계정' })).not.toBeInTheDocument()
+})
+
+it('조사관으로 /investigator에 들어오면 조사 후보로 이동하고 조사관 메뉴만 보인다', async () => {
+  useAuthStore.getState().setSession('token', 'INVESTIGATOR')
+  const router = renderAt(ROUTES.investigator)
+
+  expect(await screen.findByRole('heading', { name: '조사 후보' })).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(ROUTES.investigatorCandidates)
+  expect(screen.getByRole('link', { name: '내 계정' })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: '검토 이력' })).not.toBeInTheDocument()
+})
