@@ -5,7 +5,7 @@ type DialogProps = {
   open: boolean
   title: string
   description?: string
-  /** 아래쪽 버튼 영역. 버튼은 같은 너비로 나란히 놓인다 */
+  /** 아래쪽 버튼 영역. 열리면 data-initial-focus를 단 버튼, 없으면 첫 버튼에 포커스가 간다 */
   actions: ReactNode
   onClose: () => void
 }
@@ -25,7 +25,11 @@ export function Dialog({ open, title, description, actions, onClose }: DialogPro
   useEffect(() => {
     if (!open) return
     const previous = document.activeElement
-    panelRef.current?.querySelector<HTMLElement>('button, a[href]')?.focus()
+    const panel = panelRef.current
+    const initialFocus =
+      panel?.querySelector<HTMLElement>('[data-initial-focus]') ??
+      panel?.querySelector<HTMLElement>('button, a[href]')
+    initialFocus?.focus()
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
