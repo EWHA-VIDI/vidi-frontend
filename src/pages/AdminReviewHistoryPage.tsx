@@ -21,7 +21,7 @@ export function AdminReviewHistoryPage() {
     sorts: REVIEW_HISTORY_SORT_VALUES,
   })
   const { data, isError, refetch } = useReviewHistory({ tab, sort, page })
-  useClampPage(page, data.totalPages, setPage)
+  const isClamping = useClampPage(page, data.totalPages, setPage)
 
   return (
     <>
@@ -62,7 +62,7 @@ export function AdminReviewHistoryPage() {
               </Button>
             }
           />
-        ) : data.content.length === 0 ? (
+        ) : isClamping ? null : data.content.length === 0 ? (
           <EmptyState
             title={REVIEW_HISTORY_EMPTY_TITLE[tab]}
             description="탐지 후보를 전달하거나 제외하면 여기에 기록됩니다."

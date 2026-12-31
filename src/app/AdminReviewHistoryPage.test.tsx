@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom'
 
 import { ROUTES } from '@/constants/routes'
 import { AdminReviewHistoryPage } from '@/pages/AdminReviewHistoryPage'
@@ -44,4 +45,16 @@ it('이력을 누르면 해당 후보 상세로 이동한다', async () => {
 
   expect(await screen.findByText('후보 상세')).toBeInTheDocument()
   expect(router.state.location.pathname).toBe('/admin/candidates/8')
+})
+
+it('page를 보정하기 전 첫 화면에 빈 목록 안내를 그리지 않는다', () => {
+  // effect가 실행되지 않는 서버 렌더링으로 보정 직전 화면을 확인한다.
+  const html = renderToStaticMarkup(
+    <MemoryRouter initialEntries={[`${ROUTES.adminReviews}?page=999`]}>
+      <AdminReviewHistoryPage />
+    </MemoryRouter>,
+  )
+
+  expect(html).toContain('검토 이력')
+  expect(html).not.toContain('탐지 후보를 전달하거나 제외하면')
 })
