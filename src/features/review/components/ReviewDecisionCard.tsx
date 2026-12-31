@@ -14,7 +14,7 @@ import {
   reviewCommentSchema,
 } from '@/features/review/schemas/reviewCommentSchema'
 import type { ReviewDecision } from '@/features/review/types/review'
-import { ApiRequestError } from '@/lib/apiError'
+import { ApiRequestError, getApiError } from '@/lib/apiError'
 
 type ReviewDecisionCardProps = {
   /** 확인창 제목에 쓰는 후보 이름. 예: 루미에 앰플 세럼 군집 #15 */
@@ -72,6 +72,12 @@ export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionC
         setPending(null)
         setHasConflict(true)
         setIsLocked(true)
+        return
+      }
+      const commentError = getApiError(error)?.errors.find(({ field }) => field === 'comment')
+      if (commentError) {
+        setPending(null)
+        form.setError('comment', { message: commentError.reason })
         return
       }
       // TODO: apiClient에 5xx·네트워크 오류 전역 토스트가 연결되면 그 오류는 여기서 빼서 두 번 안내하지 않게 한다.

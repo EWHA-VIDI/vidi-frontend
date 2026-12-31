@@ -150,3 +150,23 @@ it('실패한 확인창을 닫았다가 다시 열면 이전 실패 안내가 �
 
   expect(screen.queryByText('서버 오류')).not.toBeInTheDocument()
 })
+
+it('서버가 의견 칸을 거절하면 확인창을 닫고 칸 아래에 이유를 보여 준다', async () => {
+  const data = {
+    code: 'INVALID_INPUT',
+    message: '입력값이 올바르지 않습니다.',
+    errors: [{ field: 'comment', reason: '의견이 너무 깁니다.' }],
+    traceId: null,
+  }
+  renderCard(() => Promise.reject(new ApiRequestError(data.message, { status: 400, data })))
+
+  fireEvent.click(screen.getByRole('button', { name: '조사관에게 전달' }))
+  fireEvent.click(
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: '전달' }),
+  )
+
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+  expect(screen.getByRole('textbox', { name: /검토 의견/ })).toHaveAccessibleDescription(
+    '의견이 너무 깁니다.',
+  )
+})
