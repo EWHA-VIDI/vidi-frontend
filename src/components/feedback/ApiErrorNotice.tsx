@@ -10,7 +10,7 @@ export function ApiErrorNotice({ error }: ApiErrorNoticeProps) {
     >
       <strong>요청을 처리하지 못했습니다.</strong>
       <p className="my-1.5">{error.message}</p>
-      <small className="font-mono">{`Trace ID: ${error.traceId}`}</small>
+      {error.traceId && <small className="font-mono">{`Trace ID: ${error.traceId}`}</small>}
     </section>
   )
 }

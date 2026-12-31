@@ -21,7 +21,12 @@ it('apiClient로 요청하고 응답 본문만 돌려준다', async () => {
 })
 
 it('실패하면 apiClient가 바꾼 ApiRequestError를 그대로 던진다', async () => {
-  const errorBody = { code: 'MEMBER_NOT_FOUND', message: '회원이 없습니다.', traceId: 't-1' }
+  const errorBody = {
+    code: 'MEMBER_NOT_FOUND',
+    message: '회원이 없습니다.',
+    errors: [],
+    traceId: 't-1',
+  }
   server.use(http.get('*/api/members/1', () => HttpResponse.json(errorBody, { status: 404 })))
 
   await expect(apiMutator({ url: '/api/members/1', method: 'GET' })).rejects.toBeInstanceOf(

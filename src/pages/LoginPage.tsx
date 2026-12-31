@@ -4,12 +4,12 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { login } from '@/api/authSession'
 import { ROUTES } from '@/constants/routes'
-import { getAuthError } from '@/features/auth/api/authError'
 import {
   getRoleDestination,
   useLoginRedirectPath,
 } from '@/features/auth/hooks/useLoginRedirectPath'
 import { type LoginFormValues, loginSchema } from '@/features/auth/schemas/loginSchema'
+import { getAuthError } from '@/lib/authError'
 import { useAuthStore } from '@/stores/authStore'
 
 export function LoginPage() {
@@ -31,6 +31,7 @@ export function LoginPage() {
       })
     } catch (error) {
       const failure = getAuthError(error, '로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.')
+      if (failure.system) return
       for (const { field, reason } of failure.errors) {
         if (field === 'email' || field === 'password') setError(field, { message: reason })
       }
@@ -61,6 +62,7 @@ export function LoginPage() {
                 {name === 'email' ? '이메일' : '비밀번호'}
               </label>
               <input
+                required
                 id={name}
                 type={name === 'email' ? 'email' : 'password'}
                 autoComplete={name === 'email' ? 'username' : 'current-password'}
