@@ -14,9 +14,6 @@ export function useMyAccount() {
     queryFn: async ({ signal }) => (await apiClient.get<Account>('/api/me', { signal })).data,
   })
 }
-export async function changeName(name: string) {
-  await apiClient.patch('/api/me', { name })
-}
 export async function changePassword(currentPassword: string, newPassword: string) {
   await apiClient.patch('/api/me/password', { currentPassword, newPassword })
 }
