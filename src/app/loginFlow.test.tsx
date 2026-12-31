@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import { toast } from 'sonner'
 
 import { restoreSession } from '@/api/authSession'
 import { routes } from '@/app/router'
@@ -88,7 +89,7 @@ it('조사관 로그인 후 로그아웃이 403이면 세션을 유지하고 재
   fireEvent.click(button)
   expect(await screen.findByRole('alert')).toHaveTextContent('접근 불가')
   expect(screen.queryByText(/문의 번호/)).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe('/investigator')
+  expect(router.state.location.pathname).toBe('/investigator/candidates')
   expect(useAuthStore.getState().accessToken).toBe('token')
   expect(button).toBeEnabled()
   expect(refresh).not.toHaveBeenCalled()
@@ -155,6 +156,7 @@ it.each([
 })
 
 it.each(['login', 'logout'])('%s 500 메시지가 비어도 문의 번호를 표시한다', async (action) => {
+  const notify = vi.spyOn(toast, 'error')
   server.use(
     http.post('*/api/auth/login', () =>
       HttpResponse.json({ accessToken: 'sample', role: 'ADMIN', status: 'ACTIVE' }),
@@ -170,5 +172,8 @@ it.each(['login', 'logout'])('%s 500 메시지가 비어도 문의 번호를 표
   )
   submit()
   if (action === 'logout') fireEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('문의 번호 abc')
+  await waitFor(() =>
+    expect(notify).toHaveBeenCalledWith(expect.any(String), { description: '문의 번호 abc' }),
+  )
+  notify.mockRestore()
 })

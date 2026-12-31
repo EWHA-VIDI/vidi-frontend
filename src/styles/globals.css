@@ -57,6 +57,9 @@
 
   /* 글꼴 */
   --font-sans: 'Pretendard Variable', system-ui, sans-serif;
+  /* 서비스 전체를 Pretendard 한 가지로 쓴다. 기존 font-serif·font-mono 클래스도 같은 글꼴이 된다. */
+  --font-serif: var(--font-sans);
+  --font-mono: var(--font-sans);
 
   /* 글자 크기: 피그마 텍스트 스타일과 같은 크기·줄 높이 */
   --text-caption: 0.875rem;
