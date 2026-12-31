@@ -41,7 +41,7 @@ function StatusDetails({ initial }: { initial: Inactive }) {
           ]
   return (
     <AuthLayout>
-      <h1 className="mb-5 text-[26px] font-semibold tracking-[-0.02em] text-[#1c1c1f]">
+      <h1 className="mb-5 text-[26px] font-semibold tracking-[-0.02em] text-ink-900">
         {data?.status === 'ACTIVE' ? '가입 승인 완료' : titles[status]}
       </h1>
       {data?.status === 'ACTIVE' ? (
