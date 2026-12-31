@@ -29,6 +29,26 @@ const OVERRIDES: Record<number, Partial<CandidateDetail>> = {
       },
     ],
   },
+  13: {
+    feedbacks: [
+      {
+        id: 2,
+        message: 'V3 영상 댓글 원문도 함께 볼 수 있으면 좋겠습니다.',
+        authorName: '박서연',
+        createdAt: '2026-11-05T10:00:00+09:00',
+      },
+    ],
+  },
+  9: {
+    feedbacks: [
+      {
+        id: 3,
+        message: '시간 신호 기준을 조금 더 설명하십시오.',
+        authorName: '한도윤',
+        createdAt: '2026-10-30T10:00:00+09:00',
+      },
+    ],
+  },
   8: {
     signals: { account: 61, sentence: 74, time: 66 },
     review: {
