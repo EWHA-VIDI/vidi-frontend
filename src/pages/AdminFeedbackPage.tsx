@@ -32,7 +32,7 @@ export function AdminFeedbackPage() {
     },
     [setSearchParams],
   )
-  useClampPage(page, data.totalPages, handlePageChange)
+  const isClamping = useClampPage(page, data.totalPages, handlePageChange)
 
   const candidate = candidateId === null ? undefined : data.content[0]
 
@@ -65,7 +65,7 @@ export function AdminFeedbackPage() {
               </Button>
             }
           />
-        ) : data.content.length === 0 ? (
+        ) : isClamping ? null : data.content.length === 0 ? (
           <EmptyState
             title="받은 피드백이 없습니다"
             description="조사관이 후보 상세에서 의견을 보내면 여기에 표시됩니다."
