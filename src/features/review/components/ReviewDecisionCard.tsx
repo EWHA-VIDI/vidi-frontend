@@ -39,6 +39,8 @@ const CONFIRM_COPY: Record<
   },
 }
 
+const UNKNOWN_FAILURE_MESSAGE = '요청을 처리하지 못했습니다.'
+
 export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionCardProps) {
   const form = useForm<ReviewCommentFormValues>({
     resolver: zodResolver(reviewCommentSchema),
@@ -47,27 +49,33 @@ export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionC
   // 확인창을 열 때 검증한 의견을 함께 고정해, 확정 직전에 입력이 바뀌어도 검증한 값만 보낸다.
   const [pending, setPending] = useState<{ decision: ReviewDecision; comment: string } | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [failureMessage, setFailureMessage] = useState<string | null>(null)
   const [hasConflict, setHasConflict] = useState(false)
   const [isLocked, setIsLocked] = useState(false)
   const pendingDecision = pending?.decision ?? null
 
   function openConfirm(decision: ReviewDecision) {
-    return form.handleSubmit(({ comment }) => setPending({ decision, comment: comment.trim() }))
+    return form.handleSubmit(({ comment }) => {
+      setFailureMessage(null)
+      setPending({ decision, comment: comment.trim() })
+    })
   }
 
   async function handleConfirm() {
     if (!pending || isSubmitting) return
     setIsSubmitting(true)
+    setFailureMessage(null)
     try {
       await onSubmit(pending.decision, pending.comment)
     } catch (error) {
-      // 다른 관리자가 먼저 처리한 경우(409)만 여기서 안내한다. 그 밖의 오류는 apiClient 토스트가 맡고,
-      // 확인창을 열어 둔 채 입력을 유지해 다시 누를 수 있게 한다.
       if (error instanceof ApiRequestError && error.status === 409) {
         setPending(null)
         setHasConflict(true)
         setIsLocked(true)
+        return
       }
+      // TODO: apiClient에 5xx·네트워크 오류 전역 토스트가 연결되면 그 오류는 여기서 빼서 두 번 안내하지 않게 한다.
+      setFailureMessage(error instanceof ApiRequestError ? error.message : UNKNOWN_FAILURE_MESSAGE)
     } finally {
       setIsSubmitting(false)
     }
@@ -112,6 +120,7 @@ export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionC
         open={copy !== null}
         title={copy?.title(candidateLabel) ?? ''}
         description={copy?.description}
+        error={failureMessage ?? undefined}
         onClose={() => {
           if (!isSubmitting) setPending(null)
         }}
