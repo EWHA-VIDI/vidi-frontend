@@ -21,12 +21,12 @@ export function AdminFeedbackPage() {
   const { data, isError, refetch } = useFeedbackList({ page, candidateId })
 
   const handlePageChange = useCallback(
-    (next: number) => {
+    (next: number, options?: { replace: boolean }) => {
       setSearchParams((current) => {
         const params = new URLSearchParams(current)
         params.set('page', String(next))
         return params
-      })
+      }, options)
     },
     [setSearchParams],
   )
