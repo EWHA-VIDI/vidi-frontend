@@ -15,5 +15,7 @@ export async function verifyEmail(email: string, code: string) {
     .parse(data)
 }
 export async function sendApplication(input: FormData, reapply: boolean) {
-  await apiClient.post(reapply ? '/api/me/applications' : '/api/auth/signup', input)
+  await apiClient.post(reapply ? '/api/me/applications' : '/api/auth/signup', input, {
+    timeout: 120_000,
+  })
 }

@@ -9,9 +9,12 @@ import { ROUTES } from '@/constants/routes'
 import { requestEmailCode, sendApplication, verifyEmail } from '@/features/auth/api/signup'
 import { AuthLayout } from '@/features/auth/components/AuthLayout'
 import { signupSchema } from '@/features/auth/schemas/signupSchema'
+import { getApiError } from '@/lib/apiError'
 import { useAuthStore } from '@/stores/authStore'
 
 const inputClass = 'mt-2 h-11 block w-full rounded-lg border border-line px-3 py-2.5'
+const verifyClass =
+  'h-11 rounded-lg border border-zinc-200 bg-white px-4 text-zinc-900 disabled:opacity-50'
 const actionClass = 'rounded-lg bg-brand px-4 py-2.5 font-medium text-white disabled:opacity-50'
 type Values = z.infer<typeof signupSchema>
 function message(error: unknown) {
@@ -35,6 +38,8 @@ export function SignUpPage() {
     verificationToken: string
     expiresAt: string
   } | null>(null)
+  const [codeError, setCodeError] = useState('')
+  const [fileError, setFileError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [deadline, setDeadline] = useState(0)
@@ -54,6 +59,7 @@ export function SignUpPage() {
       return
     }
     setBusy(true)
+    setCodeError('')
     setNotice('')
     try {
       if (send) {
@@ -70,7 +76,13 @@ export function SignUpPage() {
         setNotice('이메일 인증이 완료되었습니다.')
       }
     } catch (e) {
-      setNotice(message(e))
+      if (send) setNotice(message(e))
+      else
+        setCodeError(
+          getApiError(e)?.code === 'INVALID_VERIFICATION'
+            ? '인증 코드가 맞지 않습니다. 메일을 다시 확인하십시오.'
+            : message(e),
+        )
     } finally {
       setBusy(false)
     }
@@ -78,7 +90,7 @@ export function SignUpPage() {
   async function apply() {
     setNotice('')
     if (!file) {
-      setNotice('소속 확인 PDF를 첨부해 주세요.')
+      setFileError('소속 확인 PDF를 첨부해 주세요.')
       return
     }
     const values = getValues()
@@ -154,6 +166,7 @@ export function SignUpPage() {
                   <label className="block">
                     이메일
                     <input
+                      placeholder="이메일"
                       type="email"
                       className={inputClass}
                       {...register('email', {
@@ -167,7 +180,7 @@ export function SignUpPage() {
                       required
                     />
                   </label>
-                  <button className={actionClass} type="button" onClick={() => void verify(true)}>
+                  <button className={verifyClass} type="button" onClick={() => void verify(true)}>
                     인증 요청
                   </button>
                 </div>
@@ -185,12 +198,12 @@ export function SignUpPage() {
                     />
                   </label>
                   {deadline > 0 && (
-                    <span className="pointer-events-none absolute bottom-3 right-[78px] text-sm text-brand">
+                    <span className="pointer-events-none absolute bottom-3 right-[78px] text-sm text-ink-500">
                       {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}{' '}
                     </span>
                   )}
                   <button
-                    className={actionClass}
+                    className={verifyClass}
                     type="button"
                     disabled={!sentTo || remaining === 0 || !!ticket || !/^\d{6}$/.test(code)}
                     onClick={() => void verify(false)}
@@ -198,6 +211,11 @@ export function SignUpPage() {
                     확인
                   </button>
                 </div>
+                {codeError && (
+                  <p role="alert" className="text-danger">
+                    {codeError}
+                  </p>
+                )}
                 {(['password', 'confirm'] as const).map((key) => (
                   <label key={key} className="block">
                     {key === 'password' ? '비밀번호' : '비밀번호 확인'}
@@ -207,9 +225,12 @@ export function SignUpPage() {
                       autoComplete="new-password"
                       {...register(key)}
                       placeholder={
-                        key === 'password' ? '영문, 숫자, 특수문자 포함 10자 이상' : '한 번 더 입력'
+                        key === 'password' ? '영문, 숫자, 특수문자 포함 10자 이상' : undefined
                       }
                     />
+                    {errors[key] && (
+                      <small className="block text-danger">{errors[key]?.message}</small>
+                    )}
                   </label>
                 ))}
               </>
@@ -225,27 +246,42 @@ export function SignUpPage() {
                   if (f && (!/\.pdf$/i.test(f.name) || (f.type && f.type !== 'application/pdf'))) {
                     e.target.value = ''
                     setFile(null)
-                    setNotice('PDF 파일만 첨부할 수 있습니다.')
+                    setFileError('PDF 파일만 첨부할 수 있습니다.')
                   } else {
+                    if (f && f.size > 10 * 1024 * 1024) {
+                      e.target.value = ''
+                      setFile(null)
+                      setFileError('10MB 이하만 첨부할 수 있어요.')
+                      return
+                    }
+                    setFileError('')
                     setFile(f ?? null)
                     setNotice('')
                   }
                 }}
               />
-              <span className="mt-2 flex h-[60px] cursor-pointer items-center justify-center rounded-lg border border-dashed border-line peer-focus-visible:outline">
+              <span className="mt-2 flex h-[60px] cursor-pointer items-center justify-center rounded-lg border border-dashed border-line bg-zinc-100 peer-focus-visible:outline">
+                <span aria-hidden>▤&nbsp;</span>
                 {file?.name || 'PDF 첨부'}
               </span>
             </label>
-            {Object.entries(errors).map(([key, error]) => (
-              <p key={key} className="text-danger" role="alert">
-                {error.message}
+            {fileError && (
+              <p role="alert" className="text-danger">
+                {fileError}
               </p>
-            ))}
+            )}
+            {Object.entries(errors)
+              .filter(([key]) => key !== 'password' && key !== 'confirm')
+              .map(([key, error]) => (
+                <p key={key} className="text-danger" role="alert">
+                  {error.message}
+                </p>
+              ))}
             <button className={actionClass + ' w-full'}>가입 신청</button>
           </fieldset>
           {notice && <p role="status">{notice}</p>}
         </form>
-        <Link className="mt-3 block text-center" to={ROUTES.login}>
+        <Link className="mt-3 block text-center text-brand" to={ROUTES.login}>
           로그인
         </Link>
       </div>
