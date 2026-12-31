@@ -55,6 +55,7 @@ it('피드백이 없는 후보면 빈 상태를 보여 준다', () => {
 
   expect(screen.getByRole('status')).toHaveTextContent('받은 피드백이 없습니다')
   expect(screen.getByRole('link', { name: '모든 후보 보기' })).toBeInTheDocument()
+  expect(within(screen.getByRole('banner')).queryByText(/#/)).not.toBeInTheDocument()
 })
 
 it('page를 보정한 뒤 뒤로 가면 이전 화면으로 돌아간다', async () => {

@@ -6,7 +6,7 @@ const FEEDBACK_PAGE_SIZE = 9
 type FeedbackListParams = {
   /** 화면의 페이지 번호(1부터). API에는 0부터인 값으로 보낸다 */
   page: number
-  /** 후보 상세의 '피드백 보기'로 들어오면 그 후보의 피드백만 본다 */
+  /** 후보 상세의 피드백 '전체 보기'로 들어오면 그 후보의 피드백만 본다 */
   candidateId: number | null
 }
 
