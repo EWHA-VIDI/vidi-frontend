@@ -1,18 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { FilterTabs } from '@/components/ui/FilterTabs'
+import { Pagination } from '@/components/ui/Pagination'
 import { Select } from '@/components/ui/Select'
-import {
-  changeStatus,
-  type ManagedUser,
-  type Role,
-  userListKey,
-  type UserStatus,
-  useUsers,
-} from '@/features/users/api/users'
+import { changeStatus, type ManagedUser, userListKey, useUsers } from '@/features/users/api/users'
 import { StatusConfirmation } from '@/features/users/components/StatusConfirmation'
 import { formatKoreanDateTime } from '@/lib/date'
 
@@ -22,9 +17,14 @@ const tabs = [
   { value: 'SUSPENDED', label: '정지' },
 ] as const
 export function UserManagementPage() {
-  const [role, setRole] = useState<Role | ''>('')
-  const [status, setStatus] = useState<UserStatus | ''>('')
-  const [page, setPage] = useState(0)
+  const [params, setParams] = useSearchParams()
+  const r = params.get('role'),
+    t = params.get('status'),
+    n = Number(params.get('page'))
+  const role = r === 'ADMIN' || r === 'INVESTIGATOR' ? r : ''
+  const status = t === 'ACTIVE' || t === 'SUSPENDED' ? t : ''
+  const page = Number.isSafeInteger(n) && n >= 0 ? n : 0
+  const setPage = (page: number) => setParams({ role, status, page: String(page) })
   const [selected, setSelected] = useState<ManagedUser | null>(null)
   const cache = useQueryClient()
   const users = useUsers(role, status, page)
@@ -39,36 +39,26 @@ export function UserManagementPage() {
   return (
     <>
       <PageHeader title="사용자 관리" />
-      <div className="mb-5 flex flex-wrap justify-between gap-2">
-        <div className="flex gap-2">
-          {tabs.map((t) => (
-            <Button
-              key={t.label}
-              aria-pressed={t.value === status}
-              variant={t.value === status ? 'ink' : 'secondary'}
-              onClick={() => {
-                setStatus(t.value)
-                setPage(0)
-              }}
-            >
-              {t.label}
-            </Button>
-          ))}
-        </div>
-        <Select
-          aria-label="역할"
-          value={role}
-          options={[
-            { value: '', label: '역할 전체' },
-            { value: 'ADMIN', label: '관리자' },
-            { value: 'INVESTIGATOR', label: '조사관' },
-          ]}
-          onChange={(e) => {
-            setRole(e.target.value as Role | '')
-            setPage(0)
-          }}
-        />
-      </div>
+      <FilterTabs
+        label="사용자 상태"
+        options={tabs}
+        value={status}
+        onChange={(value) => setParams({ role, status: value, page: '0' })}
+        trailing={
+          <Select
+            aria-label="역할"
+            value={role}
+            options={[
+              { value: '', label: '역할 전체' },
+              { value: 'ADMIN', label: '관리자' },
+              { value: 'INVESTIGATOR', label: '조사관' },
+            ]}
+            onChange={(e) => {
+              setParams({ role: e.target.value, status, page: '0' })
+            }}
+          />
+        }
+      />
       {users.isPending ? (
         <p>사용자를 불러오는 중입니다.</p>
       ) : users.isError ? (
@@ -80,10 +70,10 @@ export function UserManagementPage() {
         <>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead className="h-[52px] bg-canvas">
+              <thead className="h-[52px] border-b border-line bg-white text-ink-500">
                 <tr>
                   {['이름 / 소속 기관', '이메일', '최근 접속', '계정 상태', ''].map((s) => (
-                    <th key={s} className="p-4">
+                    <th key={s} className="p-4 font-normal">
                       {s}
                     </th>
                   ))}
@@ -96,18 +86,21 @@ export function UserManagementPage() {
                       <strong>{u.name}</strong>
                       <p className="text-caption">{u.organization}</p>
                     </td>
-                    <td>{u.email}</td>
-                    <td>
+                    <td className="px-4">{u.email}</td>
+                    <td className="px-4">
                       {u.lastLoginAt ? formatKoreanDateTime(u.lastLoginAt).split(' ')[0] : '—'}
                     </td>
-                    <td>
-                      <Badge>{u.status === 'ACTIVE' ? '활성' : '정지'}</Badge>
+                    <td className="px-4">
+                      <span className={u.status === 'ACTIVE' ? 'text-brand' : 'text-ink-500'}>
+                        {u.status === 'ACTIVE' ? '활성' : '정지'}
+                      </span>
                     </td>
-                    <td>
+                    <td className="px-4">
                       {u.role === 'INVESTIGATOR' && (
                         <Button
                           variant="secondary"
                           size="sm"
+                          className={u.status === 'ACTIVE' ? 'text-red-600' : 'text-brand'}
                           onClick={() => {
                             mutation.reset()
                             setSelected(u)
@@ -123,15 +116,11 @@ export function UserManagementPage() {
             </table>
           </div>
           {!users.data.content.length && <p className="py-6">해당하는 사용자가 없습니다.</p>}
-          <nav aria-label="페이지 이동" className="mt-5 flex justify-center gap-4">
-            <button disabled={page === 0} onClick={() => setPage(page - 1)}>
-              이전
-            </button>
-            {page + 1}
-            <button disabled={!users.data.hasNext} onClick={() => setPage(page + 1)}>
-              다음
-            </button>
-          </nav>
+          <Pagination
+            page={page + 1}
+            totalPages={users.data.totalPages}
+            onChange={(value) => setPage(value - 1)}
+          />
         </>
       )}
       {selected && (
