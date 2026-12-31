@@ -5,6 +5,7 @@ import { ROUTES } from '@/constants/routes'
 import { AdminLayout } from '@/features/app-shell/components/AdminLayout'
 import { InvestigatorLayout } from '@/features/app-shell/components/InvestigatorLayout'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
+import { AdminCandidateListPage } from '@/pages/AdminCandidateListPage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { DevLayoutPage } from '@/pages/DevLayoutPage'
 import { DevUiPage } from '@/pages/DevUiPage'
@@ -37,7 +38,7 @@ export const routes: RouteObject[] = [
             element: <AdminLayout />,
             children: [
               { path: ROUTES.admin, element: <Navigate to={ROUTES.adminCandidates} replace /> },
-              { path: ROUTES.adminCandidates, element: <ComingSoonPage title="탐지 후보" /> },
+              { path: ROUTES.adminCandidates, element: <AdminCandidateListPage /> },
               {
                 path: ROUTES.adminCandidateDetail,
                 element: <ComingSoonPage title="탐지 후보 상세" />,
