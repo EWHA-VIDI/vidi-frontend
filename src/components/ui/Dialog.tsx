@@ -39,7 +39,10 @@ export function Dialog({ open, title, description, actions, onClose }: DialogPro
       ]
       const first = focusable[0]
       const last = focusable.at(-1)
-      if (!first || !last) return
+      if (!first || !last) {
+        event.preventDefault()
+        return
+      }
       const isInside = panelRef.current.contains(document.activeElement)
       if (event.shiftKey && (document.activeElement === first || !isInside)) {
         event.preventDefault()
