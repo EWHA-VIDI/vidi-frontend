@@ -84,6 +84,7 @@ it('충돌 안내를 닫아도 다시 전달하거나 제외할 수 없다', asy
     within(await screen.findByRole('alertdialog')).getByRole('button', { name: '전달' }),
   )
   await screen.findByRole('alertdialog', { name: '이미 처리된 후보입니다' })
+  await waitFor(() => expect(screen.getByRole('link', { name: '탐지 후보로' })).toHaveFocus())
   fireEvent.keyDown(document, { key: 'Escape' })
 
   await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
