@@ -35,4 +35,14 @@ describe('Sidebar', () => {
 
     expect(screen.getByRole('link', { name: '탐지 후보' })).toHaveAttribute('aria-current', 'page')
   })
+
+  it('확인할 항목이 있는 메뉴에만 알림 점을 표시한다', () => {
+    renderAt('/admin', [
+      { to: '/admin/applications', label: '가입 심사', icon: Search, hasNotice: true },
+      { to: '/admin/users', label: '사용자 관리', icon: History },
+    ])
+
+    expect(screen.getByRole('link', { name: '가입 심사, 확인할 항목 있음' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '사용자 관리' })).toBeInTheDocument()
+  })
 })

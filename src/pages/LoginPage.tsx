@@ -4,12 +4,12 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { login } from '@/api/authSession'
 import { ROUTES } from '@/constants/routes'
-import { getAuthError } from '@/features/auth/api/authError'
 import {
   getRoleDestination,
   useLoginRedirectPath,
 } from '@/features/auth/hooks/useLoginRedirectPath'
 import { type LoginFormValues, loginSchema } from '@/features/auth/schemas/loginSchema'
+import { getAuthError } from '@/lib/authError'
 import { useAuthStore } from '@/stores/authStore'
 
 export function LoginPage() {

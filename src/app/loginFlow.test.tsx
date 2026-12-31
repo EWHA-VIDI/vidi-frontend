@@ -88,7 +88,7 @@ it('조사관 로그인 후 로그아웃이 403이면 세션을 유지하고 재
   fireEvent.click(button)
   expect(await screen.findByRole('alert')).toHaveTextContent('접근 불가')
   expect(screen.queryByText(/문의 번호/)).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe('/investigator')
+  expect(router.state.location.pathname).toBe('/investigator/candidates')
   expect(useAuthStore.getState().accessToken).toBe('token')
   expect(button).toBeEnabled()
   expect(refresh).not.toHaveBeenCalled()
@@ -144,7 +144,7 @@ it.each([
   await router.navigate('/admin')
   await waitFor(() => expect(router.state.location.pathname).toBe('/account/status'))
   expect(screen.queryByText('관리자 화면')).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: '로그아웃' })).toBeVisible()
+  expect(await screen.findByRole('button', { name: '로그아웃' })).toBeVisible()
 })
 
 it.each(['login', 'logout'])('%s 500 메시지가 비어도 문의 번호를 표시한다', async (action) => {

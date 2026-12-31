@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { logout } from '@/api/authSession'
-import { getAuthError } from '@/features/auth/api/authError'
+import { getAuthError } from '@/lib/authError'
 
 export function LogoutButton() {
   const [pending, setPending] = useState(false)
