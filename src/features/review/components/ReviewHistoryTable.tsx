@@ -21,7 +21,7 @@ export function ReviewHistoryTable({ items }: ReviewHistoryTableProps) {
   return (
     <table className="w-full table-fixed border-collapse text-left">
       <thead>
-        <tr className="border-b border-line text-body leading-[1.2] text-ink-500">
+        <tr className="border-b border-line text-body leading-5 text-ink-500">
           <th scope="col" className="py-2.5 font-normal">
             제품
           </th>
@@ -40,7 +40,7 @@ export function ReviewHistoryTable({ items }: ReviewHistoryTableProps) {
         {items.map((item) => (
           <tr
             key={item.candidateId}
-            className="relative border-b border-line text-body leading-[1.2] hover:bg-subtle"
+            className="relative border-b border-line text-body leading-[19px] hover:bg-subtle"
           >
             <td className="py-5">
               <Link
