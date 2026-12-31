@@ -77,3 +77,13 @@ it('page를 보정한 뒤 뒤로 가면 이전 화면으로 돌아간다', async
 
   expect(await screen.findByText('후보 상세')).toBeInTheDocument()
 })
+
+it('페이지 버튼으로 이동한 뒤 뒤로 가면 이전 페이지로 돌아간다', async () => {
+  const router = renderAt(ROUTES.adminCandidates)
+  fireEvent.click(screen.getByRole('button', { name: '2' }))
+  expect(router.state.location.search).toBe('?page=2')
+
+  await act(() => router.navigate(-1))
+
+  expect(screen.getByRole('button', { name: '1' })).toHaveAttribute('aria-current', 'page')
+})
