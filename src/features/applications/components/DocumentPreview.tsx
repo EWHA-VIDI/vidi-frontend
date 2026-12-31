@@ -2,11 +2,18 @@ import { useEffect, useState } from 'react'
 
 import { apiClient } from '@/api/client'
 
-export function DocumentPreview({ id }: { id: number }) {
+export function DocumentPreview({
+  id,
+  onReady,
+}: {
+  id: number
+  onReady: (ready: boolean) => void
+}) {
   const [url, setUrl] = useState('')
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
+    onReady(false)
     const controller = new AbortController()
     let objectUrl = ''
     apiClient
@@ -19,6 +26,7 @@ export function DocumentPreview({ id }: { id: number }) {
         if (data.type !== 'application/pdf') throw new Error('PDF 형식 오류')
         objectUrl = URL.createObjectURL(data)
         setUrl(objectUrl)
+        onReady(true)
       })
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true)
@@ -27,7 +35,7 @@ export function DocumentPreview({ id }: { id: number }) {
       controller.abort()
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [id, attempt])
+  }, [id, attempt, onReady])
   return (
     <section className="min-w-0">
       <header className="mb-4 flex justify-between">
