@@ -1,4 +1,9 @@
-import type { RelatedVideo } from '@/features/review/types/review'
+type RelatedVideo = {
+  label: string
+  accountCount: number
+  /** 있으면 노드에 마우스를 올렸을 때 보여 준다 */
+  title?: string
+}
 
 type RelationGraphProps = {
   score: number
@@ -25,6 +30,7 @@ function slotPosition(slot: number) {
   }
 }
 
+/** 후보 상세(A3·I2)의 관계 그래프. 가운데에 탐지 점수, 둘레에 계정 수가 많은 영상을 둔다. */
 export function RelationGraph({ score, videos, moreVideoCount }: RelationGraphProps) {
   const shown = videos.slice(0, MAX_VIDEOS)
   const more = slotPosition(MAX_VIDEOS)
@@ -89,6 +95,7 @@ export function RelationGraph({ score, videos, moreVideoCount }: RelationGraphPr
         const { x, y } = slotPosition(index)
         return (
           <g key={video.label}>
+            {video.title ? <title>{video.title}</title> : null}
             <circle
               cx={x}
               cy={y}
