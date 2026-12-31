@@ -26,7 +26,12 @@ function rows() {
 it('처리한 후보를 최근 검토 순으로 보여 준다', () => {
   renderAt(ROUTES.adminReviews)
 
-  expect(rows().slice(0, 2)).toEqual(['루미에 앰플 세럼#12', '데일리핏 커버 쿠션#13'])
+  expect(rows().slice(0, 4)).toEqual([
+    '루미에 앰플 세럼#12',
+    '데일리핏 커버 쿠션#13',
+    '모이스트 선스틱#14',
+    '시카 리페어 크림#9',
+  ])
   expect(screen.queryByText('벨벳 무드 립틴트')).not.toBeInTheDocument()
 })
 
