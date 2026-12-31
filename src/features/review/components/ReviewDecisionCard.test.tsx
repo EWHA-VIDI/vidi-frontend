@@ -95,7 +95,7 @@ it('확인창에서 Tab은 확인창 안에서만 돈다', async () => {
   fireEvent.click(screen.getByRole('button', { name: '조사관에게 전달' }))
   const dialog = await screen.findByRole('alertdialog')
   const [cancel, confirm] = within(dialog).getAllByRole('button')
-  expect(cancel).toHaveFocus()
+  await waitFor(() => expect(cancel).toHaveFocus())
 
   fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
   expect(confirm).toHaveFocus()
