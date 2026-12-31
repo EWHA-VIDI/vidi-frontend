@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 import { ReviewDecisionCard } from '@/features/review/components/ReviewDecisionCard'
@@ -113,4 +113,38 @@ it('보내는 중에 버튼이 모두 비활성이어도 Tab이 확인창 밖으
 
   // fireEvent는 기본 동작이 막히면 false를 돌려준다.
   expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false)
+})
+
+it('409가 아닌 오류로 실패하면 확인창에 이유를 보여 주고, 다시 눌러 보낼 수 있다', async () => {
+  const onSubmit = vi
+    .fn<() => Promise<void>>()
+    .mockRejectedValueOnce(new ApiRequestError('접근 권한이 없습니다.', { status: 403 }))
+    .mockResolvedValueOnce()
+  renderCard(onSubmit)
+
+  fireEvent.click(screen.getByRole('button', { name: '조사관에게 전달' }))
+  const dialog = await screen.findByRole('alertdialog')
+  fireEvent.click(within(dialog).getByRole('button', { name: '전달' }))
+
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('접근 권한이 없습니다.')
+
+  fireEvent.click(within(dialog).getByRole('button', { name: '전달' }))
+  await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2))
+  await waitFor(() => expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument())
+})
+
+it('실패한 확인창을 닫았다가 다시 열면 이전 실패 안내가 남지 않는다', async () => {
+  renderCard(() => Promise.reject(new ApiRequestError('서버 오류', { status: 500 })))
+
+  fireEvent.click(screen.getByRole('button', { name: '조사관에게 전달' }))
+  fireEvent.click(
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: '전달' }),
+  )
+  expect(await screen.findByText('서버 오류')).toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('button', { name: '취소' }))
+  fireEvent.click(screen.getByRole('button', { name: '제외' }))
+  await screen.findByRole('alertdialog')
+
+  expect(screen.queryByText('서버 오류')).not.toBeInTheDocument()
 })

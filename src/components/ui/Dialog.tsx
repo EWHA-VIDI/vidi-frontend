@@ -5,13 +5,15 @@ type DialogProps = {
   open: boolean
   title: string
   description?: string
+  /** 확정 요청이 실패한 이유. 버튼 바로 위에 보여 준다 */
+  error?: string
   /** 아래쪽 버튼 영역. 열리면 data-initial-focus를 단 버튼, 없으면 첫 버튼에 포커스가 간다 */
   actions: ReactNode
   onClose: () => void
 }
 
 /** 되돌릴 수 없는 처리 전에 한 번 더 묻는 확인창. Esc와 배경 클릭으로 닫힌다. */
-export function Dialog({ open, title, description, actions, onClose }: DialogProps) {
+export function Dialog({ open, title, description, error, actions, onClose }: DialogProps) {
   const titleId = useId()
   const descriptionId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
@@ -82,6 +84,11 @@ export function Dialog({ open, title, description, actions, onClose }: DialogPro
         {description ? (
           <p id={descriptionId} className="text-caption leading-relaxed text-ink-500">
             {description}
+          </p>
+        ) : null}
+        {error ? (
+          <p role="alert" className="text-caption text-danger">
+            {error}
           </p>
         ) : null}
         <div className="flex gap-2 pt-2 *:flex-1">{actions}</div>
