@@ -100,3 +100,17 @@ it('확인창에서 Tab은 확인창 안에서만 돈다', async () => {
   fireEvent.keyDown(document, { key: 'Tab' })
   expect(cancel).toHaveFocus()
 })
+
+it('보내는 중에 버튼이 모두 비활성이어도 Tab이 확인창 밖으로 나가지 않는다', async () => {
+  renderCard(() => new Promise(() => undefined))
+
+  fireEvent.click(screen.getByRole('button', { name: '조사관에게 전달' }))
+  const dialog = await screen.findByRole('alertdialog')
+  fireEvent.click(within(dialog).getByRole('button', { name: '전달' }))
+  await vi.waitFor(() =>
+    expect(within(dialog).getByRole('button', { name: '취소' })).toBeDisabled(),
+  )
+
+  // fireEvent는 기본 동작이 막히면 false를 돌려준다.
+  expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false)
+})
