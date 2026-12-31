@@ -17,7 +17,7 @@ export function FeedbackTable({ feedbacks }: FeedbackTableProps) {
   return (
     <table className="w-full table-fixed border-collapse text-left">
       <thead>
-        <tr className="border-b border-line text-body leading-[1.2] text-ink-500">
+        <tr className="h-[45px] border-b border-line text-body leading-[19px] text-ink-500">
           <th scope="col" className="py-3 font-normal">
             받은 의견
           </th>
@@ -36,7 +36,7 @@ export function FeedbackTable({ feedbacks }: FeedbackTableProps) {
         {feedbacks.map((feedback) => (
           <tr
             key={feedback.id}
-            className="relative border-b border-line text-body leading-[1.2] hover:bg-subtle"
+            className="relative border-b border-line text-body leading-[19px] hover:bg-subtle"
           >
             <td className="py-4.5 pr-6">
               <Link

@@ -43,7 +43,13 @@ export function AdminFeedbackPage() {
         description={candidate ? `${candidate.productName} #${candidate.clusterNo}` : undefined}
         actions={
           candidateId === null ? undefined : (
-            <Link to={ROUTES.adminFeedback} className={buttonClass({ variant: 'secondary' })}>
+            <Link
+              to={ROUTES.adminFeedback}
+              className={buttonClass({
+                variant: 'secondary',
+                className: 'h-[41px] w-32.5 border-line text-ink-900',
+              })}
+            >
               모든 후보 보기
             </Link>
           )
