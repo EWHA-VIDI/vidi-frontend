@@ -87,3 +87,16 @@ it('페이지 버튼으로 이동한 뒤 뒤로 가면 이전 페이지로 돌�
 
   expect(screen.getByRole('button', { name: '1' })).toHaveAttribute('aria-current', 'page')
 })
+
+it.each(['제외', '1'])(
+  '이미 선택된 %s 버튼을 다시 눌러도 방문 기록이 쌓이지 않는다',
+  async (name) => {
+    const router = renderAt('/admin/candidates/16')
+    await act(() => router.navigate(`${ROUTES.adminCandidates}?tab=EXCLUDED&page=1`))
+    fireEvent.click(screen.getByRole('button', { name }))
+
+    await act(() => router.navigate(-1))
+
+    expect(screen.getByText('후보 상세')).toBeInTheDocument()
+  },
+)
