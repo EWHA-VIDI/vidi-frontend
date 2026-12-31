@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
 import { ReviewDecisionCard } from '@/features/review/components/ReviewDecisionCard'
@@ -85,6 +86,8 @@ it('충돌 안내를 닫아도 다시 전달하거나 제외할 수 없다', asy
   await screen.findByRole('alertdialog', { name: '이미 처리된 후보입니다' })
   fireEvent.keyDown(document, { key: 'Escape' })
 
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+  expect(screen.getByRole('heading', { name: '1차 검토' })).toHaveFocus()
   expect(screen.getByRole('button', { name: '조사관에게 전달' })).toBeDisabled()
   expect(screen.getByRole('button', { name: '제외' })).toBeDisabled()
 })
@@ -103,18 +106,43 @@ it('확인창에서 Tab은 확인창 안에서만 돈다', async () => {
   expect(cancel).toHaveFocus()
 })
 
-it('보내는 중에 버튼이 모두 비활성이어도 Tab이 확인창 밖으로 나가지 않는다', async () => {
-  renderCard(() => new Promise(() => undefined))
+it('보내는 중에도, 실패한 뒤에도 포커스가 확인창 밖으로 나가지 않는다', async () => {
+  const user = userEvent.setup()
+  let fail: (error: Error) => void = () => undefined
+  renderCard(() => new Promise((_, reject) => (fail = reject)))
+
+  await user.click(screen.getByRole('button', { name: '조사관에게 전달' }))
+  const dialog = await screen.findByRole('alertdialog')
+  const confirm = within(dialog).getByRole('button', { name: '전달' })
+  await user.click(confirm)
+
+  await waitFor(() => expect(confirm).toBeDisabled())
+  expect(dialog).toHaveFocus()
+  await user.tab()
+  expect(dialog).toHaveFocus()
+
+  fail(new ApiRequestError('서버 오류', { status: 500 }))
+  await waitFor(() => expect(confirm).toBeEnabled())
+  await user.tab({ shift: true })
+  expect(confirm).toHaveFocus()
+})
+
+it('맞는 칸이 없는 검증 오류는 확인창에 이유를 보여 준다', async () => {
+  const data = {
+    code: 'INVALID_INPUT',
+    message: '입력값이 올바르지 않습니다.',
+    errors: [{ field: '', reason: '검토할 수 없는 후보입니다.' }],
+    traceId: null,
+  }
+  renderCard(() => Promise.reject(new ApiRequestError(data.message, { status: 400, data })))
+  expect(screen.getByRole('textbox', { name: /검토 의견/ })).toBeRequired()
 
   fireEvent.click(screen.getByRole('button', { name: '조사관에게 전달' }))
-  const dialog = await screen.findByRole('alertdialog')
-  fireEvent.click(within(dialog).getByRole('button', { name: '전달' }))
-  await vi.waitFor(() =>
-    expect(within(dialog).getByRole('button', { name: '취소' })).toBeDisabled(),
+  fireEvent.click(
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: '전달' }),
   )
 
-  // fireEvent는 기본 동작이 막히면 false를 돌려준다.
-  expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false)
+  expect(await screen.findByRole('alert')).toHaveTextContent('검토할 수 없는 후보입니다.')
 })
 
 it('409가 아닌 오류로 실패하면 확인창에 이유를 보여 주고, 다시 눌러 보낼 수 있다', async () => {

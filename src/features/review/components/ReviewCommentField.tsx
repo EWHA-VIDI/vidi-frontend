@@ -11,6 +11,7 @@ type ReviewCommentFieldProps = {
 export function ReviewCommentField({ disabled }: ReviewCommentFieldProps) {
   const { id, error, controlProps } = useFormField<ReviewCommentFormValues>({
     name: 'comment',
+    required: true,
     disabled,
   })
 
