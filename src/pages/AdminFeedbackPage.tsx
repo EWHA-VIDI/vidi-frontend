@@ -56,7 +56,11 @@ export function AdminFeedbackPage() {
             title="피드백을 불러오지 못했습니다"
             description="일시적인 오류입니다. 다시 시도해 주세요."
             action={
-              <Button variant="secondary" className="w-35" onClick={refetch}>
+              <Button
+                variant="secondary"
+                className="w-35 rounded-lg text-[15px] text-ink-900"
+                onClick={refetch}
+              >
                 다시 시도
               </Button>
             }
