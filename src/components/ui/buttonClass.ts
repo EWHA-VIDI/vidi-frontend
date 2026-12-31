@@ -12,7 +12,7 @@ const VARIANT_CLASS = {
 const SIZE_CLASS = {
   md: 'h-10 px-4 text-body',
   sm: 'h-8 px-3 text-caption',
-  lg: 'h-12 px-4 text-body font-semibold',
+  lg: 'h-[45px] px-4 text-body font-semibold',
 } as const
 
 export type ButtonVariant = keyof typeof VARIANT_CLASS
