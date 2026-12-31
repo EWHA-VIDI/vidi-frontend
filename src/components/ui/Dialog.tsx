@@ -78,11 +78,11 @@ export function Dialog({ open, title, description, error, actions, onClose }: Di
         aria-describedby={description ? descriptionId : undefined}
         className="relative flex w-110 flex-col gap-3 rounded-modal bg-surface px-7 pt-7 pb-6"
       >
-        <h2 id={titleId} className="text-section font-bold text-ink-900">
+        <h2 id={titleId} className="text-section leading-[27px] font-bold text-ink-900">
           {title}
         </h2>
         {description ? (
-          <p id={descriptionId} className="text-caption leading-relaxed text-ink-500">
+          <p id={descriptionId} className="text-caption leading-[21px] text-ink-500">
             {description}
           </p>
         ) : null}
@@ -91,7 +91,7 @@ export function Dialog({ open, title, description, error, actions, onClose }: Di
             {error}
           </p>
         ) : null}
-        <div className="flex gap-2 pt-2 *:flex-1">{actions}</div>
+        <div className="flex items-start gap-2 pt-2 *:flex-1">{actions}</div>
       </div>
     </div>,
     document.body,
