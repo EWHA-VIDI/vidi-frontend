@@ -50,7 +50,7 @@ it('의견을 입력하고 전달을 확정하면 탐지 후보 목록으로 돌
   fireEvent.click(screen.getByRole('button', { name: '조사관에게 전달' }))
 
   const dialog = await screen.findByRole('alertdialog', {
-    name: '루미에 앰플 세럼 군집 #15를 조사관에게 전달하시겠습니까?',
+    name: '루미에 앰플 세럼 군집 #15 후보를 조사관에게 전달하시겠습니까?',
   })
   fireEvent.click(within(dialog).getByRole('button', { name: '전달' }))
 
@@ -66,7 +66,7 @@ it('제외 확인창에서 취소하면 화면에 그대로 남는다', async ()
   })
   fireEvent.click(screen.getByRole('button', { name: '제외' }))
   const dialog = await screen.findByRole('alertdialog', {
-    name: '루미에 앰플 세럼 군집 #15를 제외하시겠습니까?',
+    name: '루미에 앰플 세럼 군집 #15 후보를 제외하시겠습니까?',
   })
   fireEvent.click(within(dialog).getByRole('button', { name: '취소' }))
 
