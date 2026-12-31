@@ -31,6 +31,7 @@ export function LoginPage() {
       })
     } catch (error) {
       const failure = getAuthError(error, '로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.')
+      if (failure.system) return
       for (const { field, reason } of failure.errors) {
         if (field === 'email' || field === 'password') setError(field, { message: reason })
       }

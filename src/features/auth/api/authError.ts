@@ -1,20 +1,14 @@
-import { isAxiosError } from 'axios'
-import { z } from 'zod'
+import { toast } from 'sonner'
 
-import { getApiError } from '@/lib/apiError'
-
-const errorSchema = z.object({
-  message: z.string().trim(),
-  errors: z.array(z.object({ field: z.string(), reason: z.string() })).catch([]),
-})
+import { toApiRequestError } from '@/api/requestError'
 
 export function getAuthError(error: unknown, fallback: string) {
-  const response = isAxiosError(error) ? error.response : undefined
-  const data = errorSchema.safeParse(response?.data).data
-  const traceId = response && response.status >= 500 ? getApiError(error)?.traceId : undefined
-  return {
-    errors: data?.errors ?? [],
-    message: data?.message || fallback,
-    traceId,
-  }
+  const failure = toApiRequestError(error)
+  const system = failure.isNetworkError || failure.isTimeout || (failure.status ?? 0) >= 500
+  const message =
+    failure.data?.message.trim() ||
+    (failure.isNetworkError || failure.isTimeout ? failure.message : fallback)
+  const traceId = system ? failure.data?.traceId : undefined
+  if (system) toast.error(message, { description: traceId ? `문의 번호 ${traceId}` : undefined })
+  return { system, message, traceId, errors: failure.data?.errors ?? [] }
 }

@@ -8,6 +8,7 @@ import {
   type LoginRequest,
 } from '@/api/generated/model'
 import { queryClient } from '@/api/queryClient'
+import { toApiRequestError } from '@/api/requestError'
 import { useAuthStore } from '@/stores/authStore'
 
 export const AUTH_PATH_PREFIX = '/api/auth/'
@@ -18,6 +19,10 @@ export const REFRESH_PATH = `${AUTH_PATH_PREFIX}refresh`
 const authClient = axios.create({
   timeout: 10_000,
 })
+
+authClient.interceptors.response.use(undefined, (error: unknown) =>
+  Promise.reject(toApiRequestError(error)),
+)
 
 const sessionSchema = z.object({
   accessToken: z.string().trim().min(1),
@@ -73,7 +78,7 @@ async function requestRefresh() {
     session.renewSession(accessToken, role, status)
     return accessToken
   } catch {
-    if (useAuthStore.getState() === session) clearSession()
+    if (useAuthStore.getState() === session && !logoutPromise) clearSession()
     return null
   }
 }
@@ -109,7 +114,11 @@ async function requestLogout() {
   const { accessToken, sessionVersion } = useAuthStore.getState()
   const target = accessToken && sessionSubject(accessToken)
   await refreshPromise
-  if (useAuthStore.getState().sessionVersion !== sessionVersion) return
+  if (
+    useAuthStore.getState().sessionVersion !== sessionVersion &&
+    useAuthStore.getState().accessToken
+  )
+    return
   await authClient.post('/api/auth/logout', undefined, {
     headers: target ? { 'X-VIDI-Login': target } : undefined,
   })

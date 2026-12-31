@@ -114,3 +114,31 @@ it('로그아웃은 요청한 로그인을 지정하고 응답 전에 바뀐 로
   expect(target).toBe(subject)
   expect(useAuthStore.getState().accessToken).toBe('replacement')
 })
+
+it('진행 중인 갱신이 실패해도 서버에 로그아웃을 보내고 실패하면 재시도한다', async () => {
+  useAuthStore.getState().setSession('old-token', 'ADMIN', 'ACTIVE')
+  let release = () => {}
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  let attempts = 0
+  server.use(
+    http.post('*/api/auth/refresh', async () => {
+      await gate
+      return new HttpResponse(null, { status: 503 })
+    }),
+    http.post(
+      '*/api/auth/logout',
+      () => new HttpResponse(null, { status: ++attempts === 1 ? 503 : 204 }),
+    ),
+  )
+  const refresh = refreshAccessToken()
+  const first = logout()
+  release()
+  await expect(refresh).resolves.toBeNull()
+  await expect(first).rejects.toThrow()
+  expect(useAuthStore.getState().accessToken).toBe('old-token')
+  await logout()
+  expect(attempts).toBe(2)
+  expect(useAuthStore.getState().accessToken).toBeNull()
+})
