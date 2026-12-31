@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 
@@ -14,7 +14,7 @@ import {
   reviewCommentSchema,
 } from '@/features/review/schemas/reviewCommentSchema'
 import type { ReviewDecision } from '@/features/review/types/review'
-import { ApiRequestError } from '@/lib/apiError'
+import { ApiRequestError, getApiError } from '@/lib/apiError'
 
 type ReviewDecisionCardProps = {
   /** 확인창 제목에 쓰는 후보 이름. 예: 루미에 앰플 세럼 군집 #15 */
@@ -27,13 +27,13 @@ const CONFIRM_COPY: Record<
   { title: (label: string) => string; description: string; action: string }
 > = {
   FORWARD: {
-    title: (label) => `${label}를 조사관에게 전달하시겠습니까?`,
+    title: (label) => `${label} 후보를 조사관에게 전달하시겠습니까?`,
     description:
       '전달하면 모든 조사관의 조사 후보에 표시되고 검토 의견이 관리자 메모로 보입니다. 전달한 뒤에는 되돌릴 수 없습니다.',
     action: '전달',
   },
   EXCLUDE: {
-    title: (label) => `${label}를 제외하시겠습니까?`,
+    title: (label) => `${label} 후보를 제외하시겠습니까?`,
     description: '제외하면 조사관에게 공개되지 않습니다. 제외한 뒤에는 되돌릴 수 없습니다.',
     action: '제외',
   },
@@ -52,6 +52,7 @@ export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionC
   const [failureMessage, setFailureMessage] = useState<string | null>(null)
   const [hasConflict, setHasConflict] = useState(false)
   const [isLocked, setIsLocked] = useState(false)
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const pendingDecision = pending?.decision ?? null
 
   function openConfirm(decision: ReviewDecision) {
@@ -74,8 +75,17 @@ export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionC
         setIsLocked(true)
         return
       }
+      const fieldErrors = getApiError(error)?.errors ?? []
+      const reasons = fieldErrors.map(({ reason }) => reason).join(' ')
+      if (fieldErrors.some(({ field }) => field === 'comment')) {
+        setPending(null)
+        form.setError('comment', { message: reasons })
+        return
+      }
       // TODO: apiClient에 5xx·네트워크 오류 전역 토스트가 연결되면 그 오류는 여기서 빼서 두 번 안내하지 않게 한다.
-      setFailureMessage(error instanceof ApiRequestError ? error.message : UNKNOWN_FAILURE_MESSAGE)
+      setFailureMessage(
+        reasons || (error instanceof ApiRequestError ? error.message : UNKNOWN_FAILURE_MESSAGE),
+      )
     } finally {
       setIsSubmitting(false)
     }
@@ -85,7 +95,13 @@ export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionC
 
   return (
     <section className="flex flex-col gap-3 rounded-card border border-line bg-surface px-5.5 pt-5 pb-5.5">
-      <h2 className="text-body leading-[19px] font-semibold text-ink-900">1차 검토</h2>
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className="text-body leading-[19px] font-semibold text-ink-900 outline-none"
+      >
+        1차 검토
+      </h2>
       <Form form={form} onSubmit={() => undefined} className="flex flex-col gap-3">
         <ReviewCommentField disabled={isLocked} />
         <div className="flex gap-2">
@@ -146,6 +162,7 @@ export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionC
         title="이미 처리된 후보입니다"
         description="다른 관리자가 먼저 이 후보를 처리했습니다. 기존 결정을 유지하며, 입력한 의견과 이력은 저장되지 않았습니다."
         onClose={() => setHasConflict(false)}
+        fallbackFocusRef={headingRef}
         actions={
           <>
             <Link

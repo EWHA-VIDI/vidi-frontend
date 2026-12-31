@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef } from 'react'
+import { type ReactNode, type RefObject, useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
 type DialogProps = {
@@ -10,10 +10,20 @@ type DialogProps = {
   /** 아래쪽 버튼 영역. 열리면 data-initial-focus를 단 버튼, 없으면 첫 버튼에 포커스가 간다 */
   actions: ReactNode
   onClose: () => void
+  /** 열기 전 요소가 비활성화되거나 사라져 포커스를 돌려줄 수 없을 때 대신 포커스할 요소 */
+  fallbackFocusRef?: RefObject<HTMLElement | null>
 }
 
 /** 되돌릴 수 없는 처리 전에 한 번 더 묻는 확인창. Esc와 배경 클릭으로 닫힌다. */
-export function Dialog({ open, title, description, error, actions, onClose }: DialogProps) {
+export function Dialog({
+  open,
+  title,
+  description,
+  error,
+  actions,
+  onClose,
+  fallbackFocusRef,
+}: DialogProps) {
   const titleId = useId()
   const descriptionId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
@@ -23,11 +33,12 @@ export function Dialog({ open, title, description, error, actions, onClose }: Di
     onCloseRef.current = onClose
   }, [onClose])
 
-  // 부모가 매번 새 onClose를 넘겨도 포커스가 첫 버튼으로 다시 튀지 않도록 open만 의존한다.
+  // 부모가 매번 새 onClose를 넘겨도 포커스가 첫 버튼으로 다시 튀지 않도록 onClose는 의존하지 않는다.
   useEffect(() => {
     if (!open) return
     const previous = document.activeElement
     const panel = panelRef.current
+    const fallbackFocus = fallbackFocusRef?.current
     const initialFocus =
       panel?.querySelector<HTMLElement>('[data-initial-focus]') ??
       panel?.querySelector<HTMLElement>('button, a[href]')
@@ -47,9 +58,12 @@ export function Dialog({ open, title, description, error, actions, onClose }: Di
       const last = focusable.at(-1)
       if (!first || !last) {
         event.preventDefault()
+        panelRef.current.focus()
         return
       }
-      const isInside = panelRef.current.contains(document.activeElement)
+      const isInside =
+        document.activeElement !== panelRef.current &&
+        panelRef.current.contains(document.activeElement)
       if (event.shiftKey && (document.activeElement === first || !isInside)) {
         event.preventDefault()
         last.focus()
@@ -62,8 +76,17 @@ export function Dialog({ open, title, description, error, actions, onClose }: Di
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
       if (previous instanceof HTMLElement) previous.focus()
+      if (document.activeElement === document.body) fallbackFocus?.focus()
     }
-  }, [open])
+  }, [open, fallbackFocusRef])
+
+  // 포커스된 버튼이 비활성화되면 브라우저가 포커스를 body로 보내므로 확인창으로 되돌린다.
+  useEffect(() => {
+    const panel = panelRef.current
+    if (!open || !panel) return
+    const active = document.activeElement
+    if (!panel.contains(active) || active?.matches(':disabled')) panel.focus()
+  })
 
   if (!open) return null
 
@@ -73,10 +96,11 @@ export function Dialog({ open, title, description, error, actions, onClose }: Di
       <div
         ref={panelRef}
         role="alertdialog"
+        tabIndex={-1}
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
-        className="relative flex w-110 flex-col gap-3 rounded-modal bg-surface px-7 pt-7 pb-6"
+        className="relative flex w-110 flex-col gap-3 rounded-modal bg-surface px-7 pt-7 pb-6 outline-none"
       >
         <h2 id={titleId} className="text-section leading-[27px] font-bold text-ink-900">
           {title}
