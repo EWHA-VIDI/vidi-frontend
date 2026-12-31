@@ -39,7 +39,9 @@ export function FilterTabs<T extends string>({
                 'focus-visible:outline-2 focus-visible:outline-primary-600',
                 isSelected && 'border-brand font-semibold text-brand hover:text-brand',
               )}
-              onClick={() => onChange(option.value)}
+              onClick={() => {
+                if (!isSelected) onChange(option.value)
+              }}
             >
               {option.label}
             </button>
