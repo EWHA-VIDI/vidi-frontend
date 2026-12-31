@@ -53,7 +53,9 @@ it('Esc를 누르면 확인창이 닫힌다', async () => {
   renderCard(() => Promise.resolve())
 
   fireEvent.click(screen.getByRole('button', { name: '조사관에게 전달' }))
-  await screen.findByRole('alertdialog')
+  const dialog = await screen.findByRole('alertdialog')
+  // Esc 처리는 포커스 이동과 같은 effect에서 등록되므로, 포커스가 옮겨진 뒤에 누른다.
+  await waitFor(() => expect(within(dialog).getByRole('button', { name: '취소' })).toHaveFocus())
   fireEvent.keyDown(document, { key: 'Escape' })
 
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
