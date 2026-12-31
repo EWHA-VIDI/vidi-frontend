@@ -120,11 +120,18 @@ export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionC
         }}
         actions={
           <>
-            <Button variant="secondary" disabled={isSubmitting} onClick={() => setPending(null)}>
+            <Button
+              variant="secondary"
+              size="dialog"
+              className="text-ink-900"
+              disabled={isSubmitting}
+              onClick={() => setPending(null)}
+            >
               취소
             </Button>
             <Button
               variant={pendingDecision === 'EXCLUDE' ? 'dangerFilled' : 'brand'}
+              size="dialog"
               disabled={isSubmitting}
               onClick={() => void handleConfirm()}
             >
@@ -145,11 +152,16 @@ export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionC
               to={ROUTES.adminCandidates}
               className={buttonClass({
                 variant: 'secondary',
+                size: 'dialog',
+                className: 'text-ink-900',
               })}
             >
               탐지 후보로
             </Link>
-            <Link to={ROUTES.adminReviews} className={buttonClass({ variant: 'brand' })}>
+            <Link
+              to={ROUTES.adminReviews}
+              className={buttonClass({ variant: 'brand', size: 'dialog' })}
+            >
               검토 이력 보기
             </Link>
           </>
