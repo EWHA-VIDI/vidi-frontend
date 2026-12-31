@@ -22,7 +22,7 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
   return (
     <table className="w-full table-fixed border-collapse text-left">
       <thead>
-        <tr className="border-b border-line text-body leading-[1.2] text-ink-500">
+        <tr className="border-b border-line text-body leading-5 text-ink-500">
           <th scope="col" className="px-4 py-2.5 font-normal">
             제품
           </th>
@@ -35,7 +35,7 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
           <th scope="col" className="w-30 py-2.5 font-normal">
             1차 검토
           </th>
-          <th scope="col" className="w-10 py-2.5">
+          <th scope="col" className="w-14 py-2.5">
             <span className="sr-only">상세</span>
           </th>
         </tr>
@@ -47,7 +47,7 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
             <tr
               key={candidate.id}
               className={cn(
-                'relative border-b text-body leading-[1.2]',
+                'relative border-b text-body leading-[19px]',
                 isPending
                   ? 'border-line bg-surface hover:bg-subtle'
                   : 'border-surface bg-subtle hover:bg-canvas',

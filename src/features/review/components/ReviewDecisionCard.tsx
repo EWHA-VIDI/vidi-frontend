@@ -4,11 +4,11 @@ import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 
 import { Form } from '@/components/form/Form'
-import { FormTextarea } from '@/components/form/FormTextarea'
 import { Button } from '@/components/ui/Button'
 import { buttonClass } from '@/components/ui/buttonClass'
 import { Dialog } from '@/components/ui/Dialog'
 import { ROUTES } from '@/constants/routes'
+import { ReviewCommentField } from '@/features/review/components/ReviewCommentField'
 import {
   type ReviewCommentFormValues,
   reviewCommentSchema,
@@ -85,20 +85,14 @@ export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionC
 
   return (
     <section className="flex flex-col gap-3 rounded-card border border-line bg-surface px-5.5 pt-5 pb-5.5">
-      <h2 className="text-body font-semibold text-ink-900">1차 검토</h2>
+      <h2 className="text-body leading-[19px] font-semibold text-ink-900">1차 검토</h2>
       <Form form={form} onSubmit={() => undefined} className="flex flex-col gap-3">
-        <FormTextarea<ReviewCommentFormValues>
-          name="comment"
-          label="검토 의견 (필수)"
-          placeholder="전달 정보 또는 제외 사유 입력 (관리자 메모로 표시)"
-          rows={4}
-          disabled={isLocked}
-        />
+        <ReviewCommentField disabled={isLocked} />
         <div className="flex gap-2">
           <Button
             variant="secondary"
             size="lg"
-            className="flex-1 text-ink-900"
+            className="flex-1 border-line px-0 text-ink-900"
             disabled={isLocked}
             onClick={openConfirm('EXCLUDE')}
           >
@@ -107,7 +101,7 @@ export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionC
           <Button
             variant="brand"
             size="lg"
-            className="flex-2"
+            className="flex-2 px-0"
             disabled={isLocked}
             onClick={openConfirm('FORWARD')}
           >
@@ -126,11 +120,18 @@ export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionC
         }}
         actions={
           <>
-            <Button variant="secondary" disabled={isSubmitting} onClick={() => setPending(null)}>
+            <Button
+              variant="secondary"
+              size="dialog"
+              className="text-ink-900"
+              disabled={isSubmitting}
+              onClick={() => setPending(null)}
+            >
               취소
             </Button>
             <Button
               variant={pendingDecision === 'EXCLUDE' ? 'dangerFilled' : 'brand'}
+              size="dialog"
               disabled={isSubmitting}
               onClick={() => void handleConfirm()}
             >
@@ -147,10 +148,20 @@ export function ReviewDecisionCard({ candidateLabel, onSubmit }: ReviewDecisionC
         onClose={() => setHasConflict(false)}
         actions={
           <>
-            <Link to={ROUTES.adminCandidates} className={buttonClass({ variant: 'secondary' })}>
+            <Link
+              to={ROUTES.adminCandidates}
+              className={buttonClass({
+                variant: 'secondary',
+                size: 'dialog',
+                className: 'text-ink-900',
+              })}
+            >
               탐지 후보로
             </Link>
-            <Link to={ROUTES.adminReviews} className={buttonClass({ variant: 'brand' })}>
+            <Link
+              to={ROUTES.adminReviews}
+              className={buttonClass({ variant: 'brand', size: 'dialog' })}
+            >
               검토 이력 보기
             </Link>
           </>
