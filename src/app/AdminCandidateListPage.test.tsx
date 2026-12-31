@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom'
 
 import { ROUTES } from '@/constants/routes'
 import { AdminCandidateListPage } from '@/pages/AdminCandidateListPage'
@@ -66,6 +67,18 @@ it('마지막 페이지보다 큰 page로 들어오면 마지막 페이지로 �
 
   expect(await screen.findByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page')
   expect(router.state.location.search).toBe('?page=2')
+})
+
+it('page를 보정하기 전 첫 화면에 후보가 없다는 안내를 그리지 않는다', () => {
+  // effect가 실행되지 않는 서버 렌더링으로 보정 직전 화면을 확인한다.
+  const html = renderToStaticMarkup(
+    <MemoryRouter initialEntries={[`${ROUTES.adminCandidates}?page=999`]}>
+      <AdminCandidateListPage />
+    </MemoryRouter>,
+  )
+
+  expect(html).toContain('탐지 후보')
+  expect(html).not.toContain('새로고침')
 })
 
 it('page를 보정한 뒤 뒤로 가면 이전 화면으로 돌아간다', async () => {

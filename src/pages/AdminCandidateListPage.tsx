@@ -20,7 +20,7 @@ export function AdminCandidateListPage() {
     sorts: SORT_VALUES,
   })
   const { data, isError, refetch } = useCandidateList({ tab, sort, page })
-  useClampPage(page, data.totalPages, setPage)
+  const isClamping = useClampPage(page, data.totalPages, setPage)
 
   return (
     <>
@@ -43,15 +43,17 @@ export function AdminCandidateListPage() {
             />
           }
         />
-        <CandidateListContent
-          candidates={data.content}
-          isError={isError}
-          emptyTitle={CANDIDATE_EMPTY_TITLE[tab]}
-          page={page}
-          totalPages={data.totalPages}
-          onPageChange={setPage}
-          onRetry={refetch}
-        />
+        {isClamping ? null : (
+          <CandidateListContent
+            candidates={data.content}
+            isError={isError}
+            emptyTitle={CANDIDATE_EMPTY_TITLE[tab]}
+            page={page}
+            totalPages={data.totalPages}
+            onPageChange={setPage}
+            onRetry={refetch}
+          />
+        )}
       </div>
     </>
   )
