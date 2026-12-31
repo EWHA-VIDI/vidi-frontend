@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
 import { ROUTES } from '@/constants/routes'
@@ -66,4 +66,14 @@ it('마지막 페이지보다 큰 page로 들어오면 마지막 페이지로 �
 
   expect(await screen.findByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page')
   expect(router.state.location.search).toBe('?page=2')
+})
+
+it('page를 보정한 뒤 뒤로 가면 이전 화면으로 돌아간다', async () => {
+  const router = renderAt('/admin/candidates/16')
+  await act(() => router.navigate(`${ROUTES.adminCandidates}?page=999`))
+  expect(router.state.location.search).toBe('?page=2')
+
+  await act(() => router.navigate(-1))
+
+  expect(await screen.findByText('후보 상세')).toBeInTheDocument()
 })
