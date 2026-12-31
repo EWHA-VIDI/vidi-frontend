@@ -25,6 +25,7 @@ it('조사관이 보낸 의견을 최신순으로 후보·작성자·받은 날�
   expect(rows[0]).toHaveTextContent('루미에 앰플 세럼 #12')
   expect(rows[0]).toHaveTextContent('한도윤')
   expect(rows[0]).toHaveTextContent('2026.11.06')
+  expect(screen.queryByRole('link', { name: '모든 후보 보기' })).not.toBeInTheDocument()
 })
 
 it('의견을 누르면 해당 후보 상세로 이동한다', async () => {
@@ -36,16 +37,24 @@ it('의견을 누르면 해당 후보 상세로 이동한다', async () => {
   expect(router.state.location.pathname).toBe('/admin/candidates/13')
 })
 
-it('후보 상세에서 들어오면 그 후보의 피드백만 보여 준다', () => {
-  renderAt(`${ROUTES.adminFeedback}?candidateId=12`)
+it('후보 상세에서 들어오면 후보 이름과 그 후보의 피드백만 보여 주고, 모든 후보 보기로 넓힐 수 있다', async () => {
+  const router = renderAt(`${ROUTES.adminFeedback}?candidateId=12&page=1`)
 
   expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2)
+  expect(within(screen.getByRole('banner')).getByText('루미에 앰플 세럼 #12')).toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('link', { name: '모든 후보 보기' }))
+
+  expect(await screen.findAllByRole('row')).toHaveLength(4)
+  expect(router.state.location.search).toBe('')
+  expect(screen.queryByRole('link', { name: '모든 후보 보기' })).not.toBeInTheDocument()
 })
 
 it('피드백이 없는 후보면 빈 상태를 보여 준다', () => {
   renderAt(`${ROUTES.adminFeedback}?candidateId=14`)
 
   expect(screen.getByRole('status')).toHaveTextContent('받은 피드백이 없습니다')
+  expect(screen.getByRole('link', { name: '모든 후보 보기' })).toBeInTheDocument()
 })
 
 it('page를 보정한 뒤 뒤로 가면 이전 화면으로 돌아간다', async () => {

@@ -1,10 +1,12 @@
 import { useCallback } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/Button'
+import { buttonClass } from '@/components/ui/buttonClass'
 import { Pagination } from '@/components/ui/Pagination'
+import { ROUTES } from '@/constants/routes'
 import { FeedbackTable } from '@/features/review/components/FeedbackTable'
 import { useFeedbackList } from '@/features/review/hooks/useFeedbackList'
 import { useClampPage } from '@/hooks/useClampPage'
@@ -32,9 +34,21 @@ export function AdminFeedbackPage() {
   )
   useClampPage(page, data.totalPages, handlePageChange)
 
+  const candidate = candidateId === null ? undefined : data.content[0]
+
   return (
     <>
-      <PageHeader title="피드백" />
+      <PageHeader
+        title="피드백"
+        description={candidate ? `${candidate.productName} #${candidate.clusterNo}` : undefined}
+        actions={
+          candidateId === null ? undefined : (
+            <Link to={ROUTES.adminFeedback} className={buttonClass({ variant: 'secondary' })}>
+              모든 후보 보기
+            </Link>
+          )
+        }
+      />
       <div className="flex flex-col gap-5">
         {isError ? (
           <EmptyState
