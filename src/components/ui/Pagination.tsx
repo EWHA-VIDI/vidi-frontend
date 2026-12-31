@@ -43,7 +43,9 @@ export function Pagination({ page, totalPages, onChange }: PaginationProps) {
             PAGE_BUTTON_CLASS,
             item === page && 'bg-canvas font-semibold text-ink-900 hover:bg-canvas',
           )}
-          onClick={() => onChange(item)}
+          onClick={() => {
+            if (item !== page) onChange(item)
+          }}
         >
           {item}
         </button>
