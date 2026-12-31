@@ -28,7 +28,7 @@ export function AdminCandidateDetailPage() {
   }
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="-mx-2 flex flex-col gap-7 pt-[11px]">
       <CandidateDetailHeader candidate={candidate} back={back} />
       <div className="flex flex-col gap-10 xl:flex-row xl:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-3">
