@@ -82,10 +82,17 @@ it('처리한 후보는 검토 의견을 읽기 전용으로 보여 주고 피�
   expect(screen.queryByRole('button', { name: '조사관에게 전달' })).not.toBeInTheDocument()
   expect(screen.getByRole('heading', { name: '관리자 메모' })).toBeInTheDocument()
   expect(screen.getByText('같은 계정으로 묶인 근거를 찾기 어렵습니다.')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: '피드백 보기' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: '피드백 전체 보기' })).toHaveAttribute(
     'href',
     '/admin/feedback?candidateId=12',
   )
+})
+
+it('전달했지만 받은 피드백이 없으면 전체 보기 링크를 보여 주지 않는다', () => {
+  renderAt('/admin/candidates/14')
+
+  expect(screen.getByText('아직 받은 피드백이 없습니다.')).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: '피드백 전체 보기' })).not.toBeInTheDocument()
 })
 
 it('제외한 후보에는 피드백 카드를 보여 주지 않는다', () => {
