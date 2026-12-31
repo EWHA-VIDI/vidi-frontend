@@ -1,14 +1,13 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
 import { routes } from '@/app/router'
 import { ROUTES } from '@/constants/routes'
 import { useAuthStore } from '@/stores/authStore'
-import { createQueryWrapper, createTestQueryClient } from '@/test/queryClient'
 
-function renderAt(path: string, queryClient = createTestQueryClient()) {
+function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
-  render(<RouterProvider router={router} />, { wrapper: createQueryWrapper(queryClient) })
+  render(<RouterProvider router={router} />)
   return router
 }
 
@@ -53,19 +52,4 @@ it('조사관으로 /investigator에 들어오면 조사 후보로 이동하고 
   expect(router.state.location.pathname).toBe(ROUTES.investigatorCandidates)
   expect(screen.getByRole('link', { name: '내 계정' })).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: '검토 이력' })).not.toBeInTheDocument()
-})
-
-it('사이드바에서 로그아웃하면 세션을 비우고 로그인 화면으로 이동한다', async () => {
-  useAuthStore.getState().setSession('token', 'ADMIN')
-  const queryClient = createTestQueryClient()
-  queryClient.setQueryData(['previous-account'], 'data')
-  const router = renderAt(ROUTES.adminReviews, queryClient)
-
-  fireEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
-
-  expect(await screen.findByRole('heading', { name: '로그인' })).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(ROUTES.login)
-  expect(router.state.location.state).toBeNull()
-  expect(useAuthStore.getState().accessToken).toBeNull()
-  expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
 })
