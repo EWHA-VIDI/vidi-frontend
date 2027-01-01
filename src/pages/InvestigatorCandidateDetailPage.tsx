@@ -16,7 +16,16 @@ export function InvestigatorCandidateDetailPage() {
     enabled: isValidId,
   })
 
-  if (data) return <InvestigationCandidateDetailContent candidate={data} listPath={listPath} />
+  if (data) {
+    // 같은 제품의 다른 군집으로 옮기면 작성하던 입력이 넘어가지 않게 후보마다 새로 만든다.
+    return (
+      <InvestigationCandidateDetailContent
+        key={data.candidateId}
+        candidate={data}
+        listPath={listPath}
+      />
+    )
+  }
 
   if (!isValidId || error?.data?.code === 'NOT_FOUND') {
     return (

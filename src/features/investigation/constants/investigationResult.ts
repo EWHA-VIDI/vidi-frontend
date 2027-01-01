@@ -5,3 +5,5 @@ export const INVESTIGATION_RESULT_LABEL: Record<InvestigationResult, string> = {
   NOT_AD: '광고 아님',
   HOLD: '보류',
 }
+
+export const INVESTIGATION_RESULTS = ['SUSPECTED', 'NOT_AD', 'HOLD'] as const

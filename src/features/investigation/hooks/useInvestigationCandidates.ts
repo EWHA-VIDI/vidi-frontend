@@ -13,6 +13,11 @@ import type { ApiError, PageResponse } from '@/types/api'
 
 const CANDIDATES_PATH = '/api/investigator/candidates'
 
+/** 탭·페이지와 관계없이 조사 후보 목록 전체를 가리키는 key */
+export function getInvestigationCandidatesQueryKey() {
+  return [CANDIDATES_PATH] as const
+}
+
 type CandidateListQuery = {
   status?: InvestigationStatus
   page: number

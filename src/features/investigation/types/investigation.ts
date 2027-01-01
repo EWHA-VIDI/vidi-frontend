@@ -30,6 +30,8 @@ export type CandidateSignals = {
 
 export type MyInvestigation = {
   result: InvestigationResult
+  /** 판단 근거 */
+  reason: string
   /** 마지막 저장 일시 (ISO 8601) */
   savedAt: string
 }
