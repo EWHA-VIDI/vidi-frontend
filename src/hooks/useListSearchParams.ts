@@ -24,14 +24,14 @@ export function useListSearchParams<Tab extends string, Sort extends string>({
   const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1
 
   const update = useCallback(
-    (next: Partial<{ tab: Tab; sort: Sort; page: number }>) => {
+    (next: Partial<{ tab: Tab; sort: Sort; page: number }>, options?: { replace: boolean }) => {
       setSearchParams((current) => {
         const params = new URLSearchParams(current)
         if (next.tab !== undefined) params.set('tab', next.tab)
         if (next.sort !== undefined) params.set('sort', next.sort)
         params.set('page', String(next.page ?? 1))
         return params
-      })
+      }, options)
     },
     [setSearchParams],
   )
@@ -42,6 +42,9 @@ export function useListSearchParams<Tab extends string, Sort extends string>({
     page,
     setTab: (value: Tab) => update({ tab: value }),
     setSort: (value: Sort) => update({ sort: value }),
-    setPage: useCallback((value: number) => update({ page: value }), [update]),
+    setPage: useCallback(
+      (value: number, options?: { replace: boolean }) => update({ page: value }, options),
+      [update],
+    ),
   }
 }
