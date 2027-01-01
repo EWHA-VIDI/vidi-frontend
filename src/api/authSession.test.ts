@@ -142,3 +142,28 @@ it('진행 중인 갱신이 실패해도 서버에 로그아웃을 보내고 실
   expect(attempts).toBe(2)
   expect(useAuthStore.getState().accessToken).toBeNull()
 })
+
+it('진행 중인 refresh 응답 뒤에 로그인 요청을 보내 쿠키 교체 순서를 지킨다', async () => {
+  const order: string[] = []
+  let release!: () => void
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  server.use(
+    http.post('*/api/auth/refresh', async () => {
+      await waiting
+      order.push('refresh')
+      return HttpResponse.json({ accessToken: 'old', role: 'ADMIN', status: 'ACTIVE' })
+    }),
+    http.post('*/api/auth/login', () => {
+      order.push('login')
+      return HttpResponse.json({ accessToken: 'new', role: 'ADMIN', status: 'ACTIVE' })
+    }),
+  )
+  const refreshing = refreshAccessToken()
+  const signingIn = login({ email: 'demo@example.org', password: 'sample' })
+  release()
+  await Promise.all([refreshing, signingIn])
+  expect(order).toEqual(['refresh', 'login'])
+  expect(useAuthStore.getState().accessToken).toBe('new')
+})
