@@ -13,11 +13,13 @@ export function EmptyState({ title, description, action, isAlert }: EmptyStatePr
   return (
     <div
       role={isAlert ? 'alert' : 'status'}
-      className="flex flex-col items-center gap-1.5 py-28 text-center"
+      className="flex flex-col items-center gap-1.5 py-40 text-center"
     >
-      <p className="text-section font-semibold text-ink-900">{title}</p>
-      {description ? <p className="text-caption text-ink-500">{description}</p> : null}
-      {action ? <div className="mt-2">{action}</div> : null}
+      <p className="text-section leading-[27px] font-semibold text-ink-900">{title}</p>
+      {description ? (
+        <p className="text-caption leading-[21px] text-ink-500">{description}</p>
+      ) : null}
+      {action ? <div>{action}</div> : null}
     </div>
   )
 }
