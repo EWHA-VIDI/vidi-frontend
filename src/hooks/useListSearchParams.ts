@@ -25,7 +25,7 @@ export function useListSearchParams<Tab extends string, Sort extends string>({
   const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1
 
   const update = useCallback(
-    (next: Partial<{ tab: Tab; sort: Sort; page: number }>) => {
+    (next: Partial<{ tab: Tab; sort: Sort; page: number }>, options?: { replace: boolean }) => {
       setSearchParams(
         (current) => {
           const params = new URLSearchParams(current)
@@ -35,7 +35,7 @@ export function useListSearchParams<Tab extends string, Sort extends string>({
           return params
         },
         // 이전 화면에서 넘긴 값(돌아갈 목록 주소 등)을 잃지 않게 한다.
-        { state },
+        { ...options, state },
       )
     },
     [setSearchParams, state],
@@ -47,6 +47,9 @@ export function useListSearchParams<Tab extends string, Sort extends string>({
     page,
     setTab: (value: Tab) => update({ tab: value }),
     setSort: (value: Sort) => update({ sort: value }),
-    setPage: useCallback((value: number) => update({ page: value }), [update]),
+    setPage: useCallback(
+      (value: number, options?: { replace: boolean }) => update({ page: value }, options),
+      [update],
+    ),
   }
 }
