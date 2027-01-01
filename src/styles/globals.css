@@ -67,8 +67,12 @@
   --radius-card: 1rem;
 
   /* 글자 크기: 피그마 텍스트 스타일과 같은 크기·줄 높이 */
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.5;
   --text-caption: 0.875rem;
   --text-caption--line-height: 1.125rem;
+  --text-body-s: 0.9375rem;
+  --text-body-s--line-height: 1.5;
   --text-body: 1rem;
   --text-body--line-height: 1.375rem;
   --text-section: 1.125rem;

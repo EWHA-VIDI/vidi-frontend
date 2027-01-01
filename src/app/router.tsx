@@ -5,6 +5,7 @@ import { ROUTES } from '@/constants/routes'
 import { AdminLayout } from '@/features/app-shell/components/AdminLayout'
 import { InvestigatorLayout } from '@/features/app-shell/components/InvestigatorLayout'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
+import { AdminAccessLogPage } from '@/pages/AdminAccessLogPage'
 import { AdminCandidateDetailPage } from '@/pages/AdminCandidateDetailPage'
 import { AdminCandidateListPage } from '@/pages/AdminCandidateListPage'
 import { AdminFeedbackPage } from '@/pages/AdminFeedbackPage'
@@ -15,6 +16,7 @@ import { DevUiPage } from '@/pages/DevUiPage'
 import { HomePage } from '@/pages/HomePage'
 import { InvestigatorCandidateDetailPage } from '@/pages/InvestigatorCandidateDetailPage'
 import { InvestigatorCandidateListPage } from '@/pages/InvestigatorCandidateListPage'
+import { InvestigatorEvidenceTablePage } from '@/pages/InvestigatorEvidenceTablePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RouteErrorPage } from '@/pages/RouteErrorPage'
@@ -49,7 +51,7 @@ export const routes: RouteObject[] = [
               { path: ROUTES.adminFeedback, element: <AdminFeedbackPage /> },
               { path: ROUTES.adminApplications, element: <ComingSoonPage title="가입 심사" /> },
               { path: ROUTES.adminUsers, element: <ComingSoonPage title="사용자 관리" /> },
-              { path: ROUTES.adminAccessLogs, element: <ComingSoonPage title="열람 기록" /> },
+              { path: ROUTES.adminAccessLogs, element: <AdminAccessLogPage /> },
             ],
           },
         ],
@@ -84,7 +86,7 @@ export const routes: RouteObject[] = [
               },
               {
                 path: ROUTES.investigatorCandidateEvidenceTable,
-                element: <ComingSoonPage title="표 보기" />,
+                element: <InvestigatorEvidenceTablePage />,
               },
             ],
           },

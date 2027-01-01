@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 
 type ListSearchParamsOptions<Tab extends string, Sort extends string> = {
   tabs: readonly Tab[]
@@ -18,6 +18,7 @@ export function useListSearchParams<Tab extends string, Sort extends string>({
   sorts,
 }: ListSearchParamsOptions<Tab, Sort>) {
   const [searchParams, setSearchParams] = useSearchParams()
+  const { state } = useLocation()
   const tab = pick(searchParams.get('tab'), tabs)
   const sort = pick(searchParams.get('sort'), sorts)
   const parsedPage = Number(searchParams.get('page'))
@@ -25,15 +26,19 @@ export function useListSearchParams<Tab extends string, Sort extends string>({
 
   const update = useCallback(
     (next: Partial<{ tab: Tab; sort: Sort; page: number }>, options?: { replace: boolean }) => {
-      setSearchParams((current) => {
-        const params = new URLSearchParams(current)
-        if (next.tab !== undefined) params.set('tab', next.tab)
-        if (next.sort !== undefined) params.set('sort', next.sort)
-        params.set('page', String(next.page ?? 1))
-        return params
-      }, options)
+      setSearchParams(
+        (current) => {
+          const params = new URLSearchParams(current)
+          if (next.tab !== undefined) params.set('tab', next.tab)
+          if (next.sort !== undefined) params.set('sort', next.sort)
+          params.set('page', String(next.page ?? 1))
+          return params
+        },
+        // 이전 화면에서 넘긴 값(돌아갈 목록 주소 등)을 잃지 않게 한다.
+        { ...options, state },
+      )
     },
-    [setSearchParams],
+    [setSearchParams, state],
   )
 
   return {
