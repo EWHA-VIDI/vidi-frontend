@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
@@ -175,6 +176,18 @@ it('만료된 캐시에 남은 전체 페이지 수로 보정하지 않는다', 
   await act(() => router.navigate(`${ROUTES.investigatorCandidates}?page=3`))
 
   expect(await screen.findByRole('link', { name: '제품 1#1, 진행 중' })).toBeInTheDocument()
+  expect(router.state.location.search).toBe('?page=3')
+})
+
+it('오프라인에서 새 페이지를 열면 이전 목록의 전체 페이지 수로 보정하지 않는다', async () => {
+  mockCandidates()
+  const router = renderAt(ROUTES.investigatorCandidates)
+  await screen.findByRole('table')
+
+  onlineManager.setOnline(false)
+  onTestFinished(() => onlineManager.setOnline(true))
+  await act(() => router.navigate(`${ROUTES.investigatorCandidates}?page=3`))
+
   expect(router.state.location.search).toBe('?page=3')
 })
 

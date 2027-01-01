@@ -16,8 +16,9 @@ export function InvestigatorCandidateListPage() {
     tab,
     page,
   })
-  // 불러오는 동안에는 이전 목록이나 캐시에 남은 전체 페이지 수로 보정하지 않는다.
-  useClampPage(page, isFetching ? 0 : (data?.totalPages ?? 0), setPage)
+  // 불러오는 중이거나 오프라인이면 이전 목록이나 캐시에 남은 전체 페이지 수로 보정하지 않는다.
+  const isStale = isFetching || isPlaceholderData
+  useClampPage(page, isStale ? 0 : (data?.totalPages ?? 0), setPage)
 
   return (
     <>
