@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { ProtectedEvidence } from '@/components/evidence/ProtectedEvidence'
@@ -18,6 +19,7 @@ import {
 import { useAccountEvidence } from '@/features/evidence/hooks/useAccountEvidence'
 import { useCommentEvidence } from '@/features/evidence/hooks/useCommentEvidence'
 import { useEvidenceSearchParams } from '@/features/evidence/hooks/useEvidenceSearchParams'
+import { useRelatedLaws } from '@/features/evidence/hooks/useRelatedLaws'
 import { useTimelineEvidence } from '@/features/evidence/hooks/useTimelineEvidence'
 import { useCandidateListPath } from '@/features/investigation/hooks/useCandidateListPath'
 import { useInvestigationCandidate } from '@/features/investigation/hooks/useInvestigationCandidate'
@@ -44,6 +46,11 @@ export function InvestigatorCandidateEvidencePage() {
     size: ACCOUNT_EVIDENCE_PAGE_SIZE,
     enabled: isValidId && tab === 'ACCOUNTS',
   })
+  const laws = useRelatedLaws(candidateId, { enabled: isValidId })
+  const [pickedLawType, setPickedLawType] = useState<string>()
+  const lawMatches = laws.data?.matches ?? []
+  // 댓글에서 표현을 고르기 전에는 가장 많이 나온 유형을 선택해 둔다.
+  const selectedLawType = pickedLawType ?? lawMatches[0]?.type
   // 탭을 바꾸는 동안 워터마크가 사라지지 않게 이미 받은 증거의 열람자 이름을 쓴다.
   const viewerName = (comments.data ?? timeline.data ?? accounts.data)?.viewerName
   const current = { COMMENTS: comments, TIMELINE: timeline, ACCOUNTS: accounts }[tab]
@@ -71,6 +78,9 @@ export function InvestigatorCandidateEvidencePage() {
           page={page}
           isPlaceholderData={comments.isPlaceholderData}
           onPageChange={setPage}
+          lawMatches={lawMatches}
+          selectedLawType={selectedLawType}
+          onSelectLaw={setPickedLawType}
         />
       )
     }
@@ -120,7 +130,13 @@ export function InvestigatorCandidateEvidencePage() {
             </EvidenceTabs>
           </div>
           <div className="shrink-0 xl:w-102">
-            <RelatedLawPanel />
+            <RelatedLawPanel
+              laws={laws.data}
+              isError={laws.isError}
+              isFetching={laws.isFetching}
+              selectedType={selectedLawType}
+              onRetry={() => void laws.refetch()}
+            />
           </div>
         </div>
       </ProtectedEvidence>
