@@ -27,9 +27,8 @@ export function useUsers(role: Role | '', status: UserStatus | '', page: number)
       ).data,
   })
 }
-export async function changeStatus(user: ManagedUser) {
-  const status: UserStatus = user.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'
-  return (
-    await apiClient.patch<ManagedUser>(`/api/admin/users/${user.memberId}/status`, { status })
-  ).data
+export type StatusChange = { memberId: number; status: UserStatus }
+export async function changeStatus({ memberId, status }: StatusChange) {
+  return (await apiClient.patch<ManagedUser>(`/api/admin/users/${memberId}/status`, { status }))
+    .data
 }
