@@ -1,5 +1,7 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 
 import { Button } from '@/components/ui/Button'
@@ -13,6 +15,8 @@ import {
   useApplication,
 } from '@/features/applications/api/applications'
 import { DocumentPreview } from '@/features/applications/components/DocumentPreview'
+import { reviewSchema, type ReviewValues } from '@/features/applications/schemas/reviewSchema'
+import { getApiError } from '@/lib/apiError'
 import { formatKoreanDateTime } from '@/lib/date'
 
 function Review({ id }: { id: number }) {
@@ -20,15 +24,22 @@ function Review({ id }: { id: number }) {
   const [decision, setDecision] = useState<Decision | null>(null)
   const list = ROUTES.adminApplications + useLocation().search
   const query = useApplication(id)
-  const [checked, setChecked] = useState(false)
-  const [reason, setReason] = useState('')
+  const form = useForm<ReviewValues>({
+    resolver: zodResolver(reviewSchema),
+    defaultValues: { checked: false, reason: '', decision: 'APPROVED' },
+  })
+  const checked = useWatch({ control: form.control, name: 'checked' })
+  const reason = useWatch({ control: form.control, name: 'reason' })
   const navigate = useNavigate()
   const cache = useQueryClient()
   const action = useMutation({
-    mutationFn: (decision: Decision) => reviewApplication(id, decision, reason),
-    onError: async () => {
-      setDecision(null)
-      await cache.invalidateQueries({ queryKey: applicationKey })
+    networkMode: 'always',
+    mutationFn: (input: ReviewValues) => reviewApplication(id, input.decision, input.reason),
+    onError: (error) => {
+      for (const item of getApiError(error)?.errors ?? []) {
+        if (item.field === 'rejectReason') form.setError('reason', { message: item.reason })
+      }
+      void cache.invalidateQueries({ queryKey: applicationKey })
     },
     onSuccess: async () => {
       await cache.invalidateQueries({ queryKey: applicationKey })
@@ -36,13 +47,24 @@ function Review({ id }: { id: number }) {
     },
   })
   const data = query.data
+  function confirm(value: Decision) {
+    action.reset()
+    form.clearErrors()
+    form.setValue('decision', value)
+    void form.handleSubmit(() => setDecision(value))()
+  }
   return (
     <>
       <Link to={list} className="rounded bg-zinc-100 px-3 py-2">
         ‹ 가입 심사
       </Link>
-      {!data ? (
-        <p>{query.isError ? '신청 정보를 불러오지 못했습니다.' : '불러오는 중입니다.'}</p>
+      {query.isError ? (
+        <p role="alert">
+          {getApiError(query.error)?.message ?? '신청 정보를 불러오지 못했습니다.'}{' '}
+          <button onClick={() => void query.refetch()}>다시 시도</button>
+        </p>
+      ) : !data ? (
+        <p>불러오는 중입니다.</p>
       ) : (
         <>
           <h2 className="mb-2 mt-6 text-[28px] font-semibold">{data.name}</h2>
@@ -60,81 +82,103 @@ function Review({ id }: { id: number }) {
                   <label className="block">
                     <input
                       type="checkbox"
-                      checked={checked}
-                      onChange={(e) => setChecked(e.target.checked)}
+                      {...form.register('checked')}
+                      disabled={action.isPending}
                     />{' '}
                     서류의 이름이 신청자 이름({data.name})과 일치합니다
                   </label>
                   <label className="block">
                     반려 사유 (반려 시 필수)
                     <textarea
-                      value={reason}
-                      onChange={(e) => setReason(e.target.value)}
+                      {...form.register('reason', {
+                        onChange: () => {
+                          form.clearErrors('reason')
+                          action.reset()
+                        },
+                      })}
+                      disabled={action.isPending}
+                      aria-invalid={!!form.formState.errors.reason}
+                      aria-describedby={form.formState.errors.reason ? 'reason-error' : undefined}
                       className="mt-2 w-full rounded border border-line p-3"
                       placeholder="신청자에게 보낼 반려 사유 입력"
                     />
                   </label>
+                  {form.formState.errors.reason && (
+                    <p id="reason-error" role="alert">
+                      {form.formState.errors.reason.message}
+                    </p>
+                  )}
                   <div className="grid grid-cols-[1fr_2fr] gap-2">
                     <Button
                       variant="secondary"
-                      disabled={!ready || !reason.trim() || action.isPending}
-                      onClick={() => setDecision('REJECTED')}
+                      disabled={!ready || !reason.trim() || action.isPending || query.isFetching}
+                      onClick={() => confirm('REJECTED')}
                     >
                       반려
                     </Button>
                     <Button
-                      disabled={!ready || !checked || action.isPending}
-                      onClick={() => setDecision('APPROVED')}
+                      disabled={!ready || !checked || action.isPending || query.isFetching}
+                      onClick={() => confirm('APPROVED')}
                     >
                       승인
                     </Button>
                   </div>
-                  {decision && (
-                    <Dialog
-                      open
-                      title={`${data.name}님의 가입 신청을 ${statusLabels[decision]}하시겠습니까?`}
-                      description={
-                        decision === 'REJECTED'
-                          ? reason
-                          : '승인 후 조사관으로 로그인할 수 있습니다.'
-                      }
-                      onClose={() => {
-                        if (!action.isPending) setDecision(null)
-                      }}
-                      actions={
-                        <>
-                          <Button
-                            variant="secondary"
-                            disabled={action.isPending}
-                            onClick={() => setDecision(null)}
-                          >
-                            취소
-                          </Button>
-                          <Button
-                            disabled={action.isPending || !ready}
-                            onClick={() => action.mutate(decision)}
-                          >
-                            확인
-                          </Button>
-                        </>
-                      }
-                    />
-                  )}
-                  {action.error && <p role="alert">{action.error.message}</p>}
                 </>
               ) : (
                 <p>
                   {statusLabels[data.status]} {data.rejectReason}
                 </p>
               )}
+              {action.error && !decision && (
+                <p role="alert">{getApiError(action.error)?.message ?? action.error.message}</p>
+              )}
             </section>
           </div>
+          {decision && (
+            <Dialog
+              open
+              title={`${data.name}님의 가입 신청을 ${statusLabels[decision]}하시겠습니까?`}
+              description={
+                decision === 'REJECTED' ? reason : '승인 후 조사관으로 로그인할 수 있습니다.'
+              }
+              error={
+                action.error
+                  ? (getApiError(action.error)?.message ?? action.error.message)
+                  : undefined
+              }
+              onClose={() => {
+                if (!action.isPending) setDecision(null)
+              }}
+              actions={
+                <>
+                  <Button
+                    variant="secondary"
+                    disabled={action.isPending}
+                    onClick={() => setDecision(null)}
+                  >
+                    취소
+                  </Button>
+                  <Button
+                    disabled={
+                      action.isPending ||
+                      !ready ||
+                      data.status !== 'PENDING' ||
+                      query.isFetching ||
+                      query.fetchStatus === 'paused'
+                    }
+                    onClick={() => void form.handleSubmit((values) => action.mutate(values))()}
+                  >
+                    확인
+                  </Button>
+                </>
+              }
+            />
+          )}
         </>
       )}
     </>
   )
 }
-
 export function ApplicationDetailPage() {
   const id = Number(useParams().id)
   return Number.isSafeInteger(id) && id > 0 ? (

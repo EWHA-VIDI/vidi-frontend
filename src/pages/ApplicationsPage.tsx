@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -5,6 +6,7 @@ import { FilterTabs } from '@/components/ui/FilterTabs'
 import { Pagination } from '@/components/ui/Pagination'
 import { ROUTES } from '@/constants/routes'
 import { statusLabels, useApplications } from '@/features/applications/api/applications'
+import { getApiError } from '@/lib/apiError'
 import { formatKoreanDateTime } from '@/lib/date'
 
 export function ApplicationsPage() {
@@ -15,6 +17,11 @@ export function ApplicationsPage() {
   const page = Number.isSafeInteger(numeric) && numeric >= 0 ? numeric : 0
   const setPage = (value: number) => setParams({ status, page: String(value) })
   const query = useApplications(status, page)
+  const lastPage = Math.max((query.data?.totalPages ?? 0) - 1, 0)
+  useEffect(() => {
+    if (query.isSuccess && page > lastPage)
+      setParams({ status, page: String(lastPage) }, { replace: true })
+  }, [query.isSuccess, page, lastPage, status, setParams])
   return (
     <>
       <PageHeader title="가입 심사" />
@@ -32,7 +39,7 @@ export function ApplicationsPage() {
         <p>목록을 불러오는 중입니다.</p>
       ) : query.isError ? (
         <p role="alert">
-          신청 목록을 불러오지 못했습니다.{' '}
+          {getApiError(query.error)?.message ?? '신청 목록을 불러오지 못했습니다.'}{' '}
           <button onClick={() => void query.refetch()}>다시 시도</button>
         </p>
       ) : (

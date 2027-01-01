@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { apiClient } from '@/api/client'
+import { getApiError } from '@/lib/apiError'
 
 export function DocumentPreview({
   id,
@@ -10,7 +11,7 @@ export function DocumentPreview({
   onReady: (ready: boolean) => void
 }) {
   const [url, setUrl] = useState('')
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState('')
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     onReady(false)
@@ -28,8 +29,9 @@ export function DocumentPreview({
         setUrl(objectUrl)
         onReady(true)
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true)
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted)
+          setFailed(getApiError(error)?.message ?? '서류를 불러오지 못했습니다.')
       })
     return () => {
       controller.abort()
@@ -59,10 +61,10 @@ export function DocumentPreview({
         </object>
       ) : failed ? (
         <p role="alert">
-          서류를 불러오지 못했습니다.{' '}
+          {failed}{' '}
           <button
             onClick={() => {
-              setFailed(false)
+              setFailed('')
               setAttempt((a) => a + 1)
             }}
           >
