@@ -40,3 +40,9 @@ export type ReviewHistoryItem = {
   decision: Exclude<ReviewStatus, 'PENDING'>
   reviewedAt: string
 }
+
+export type FeedbackItem = CandidateFeedback & {
+  candidateId: number
+  productName: string
+  clusterNo: number
+}
