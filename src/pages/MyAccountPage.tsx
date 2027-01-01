@@ -52,7 +52,7 @@ export function MyAccountPage() {
           <h2 className="mb-5 text-[17px] font-semibold">소속 정보</h2>
           {account.isPending ? (
             <p role="status">정보를 불러오는 중입니다.</p>
-          ) : account.data ? (
+          ) : account.data && !account.isError ? (
             <dl className="space-y-5 font-medium [&_dt]:text-zinc-700 [&_dd]:text-ink-900">
               <div>
                 <dt>이름</dt>
@@ -77,7 +77,7 @@ export function MyAccountPage() {
             </dl>
           ) : (
             <p role="alert">
-              정보를 불러오지 못했습니다.{' '}
+              {getApiError(account.error)?.message ?? '정보를 불러오지 못했습니다.'}{' '}
               <button onClick={() => void account.refetch()}>다시 시도</button>
             </p>
           )}
