@@ -29,7 +29,7 @@ function getAdminSections(hasPendingApplications: boolean): readonly SidebarSect
 export function AdminLayout() {
   const { hasPending } = usePendingApplications()
 
-  const { signOut, error } = useSidebarLogout()
+  const { signOut, error, pending } = useSidebarLogout()
   // TODO: 세션 응답에 이름이 생기면 "서지안 관리자님"처럼 이름을 함께 표시한다.
   return (
     <>
@@ -41,6 +41,7 @@ export function AdminLayout() {
             sections={getAdminSections(hasPending)}
             userName="관리자님"
             onLogout={() => void signOut()}
+            logoutPending={pending}
           />
         }
       />

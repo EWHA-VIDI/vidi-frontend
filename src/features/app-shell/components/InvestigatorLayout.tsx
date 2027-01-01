@@ -15,7 +15,7 @@ const INVESTIGATOR_SECTIONS: readonly SidebarSection[] = [
 ]
 
 export function InvestigatorLayout() {
-  const { signOut, error } = useSidebarLogout()
+  const { signOut, error, pending } = useSidebarLogout()
   // TODO: 세션 응답에 이름과 소속이 생기면 "한도윤님 / 공정거래위원회"처럼 표시한다.
   return (
     <>
@@ -27,6 +27,7 @@ export function InvestigatorLayout() {
             sections={INVESTIGATOR_SECTIONS}
             userName="조사관님"
             onLogout={() => void signOut()}
+            logoutPending={pending}
           />
         }
       />
