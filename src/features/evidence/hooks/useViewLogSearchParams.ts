@@ -58,12 +58,12 @@ export function useViewLogSearchParams() {
   )
 
   const setPage = useCallback(
-    (page: number) => {
+    (page: number, options?: { replace: boolean }) => {
       setSearchParams((current) => {
         const params = new URLSearchParams(current)
         params.set('page', String(page))
         return params
-      })
+      }, options)
     },
     [setSearchParams],
   )

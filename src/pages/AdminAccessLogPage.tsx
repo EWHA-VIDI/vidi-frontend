@@ -9,8 +9,9 @@ import { useClampPage } from '@/hooks/useClampPage'
 
 export function AdminAccessLogPage() {
   const { filters, period, page, setFilters, setPeriod, setPage } = useViewLogSearchParams()
-  const { data, error, isFetching, refetch } = useEvidenceViewLogs(filters, page)
-  useClampPage(page, data?.totalPages ?? 0, setPage)
+  const { data, error, isFetching, isPlaceholderData, refetch } = useEvidenceViewLogs(filters, page)
+  // 새 페이지를 불러오는 동안에는 이전 목록의 전체 페이지 수로 보정하지 않는다.
+  useClampPage(page, isPlaceholderData ? 0 : (data?.totalPages ?? 0), setPage)
 
   return (
     <>

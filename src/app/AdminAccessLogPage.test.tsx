@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
@@ -93,6 +93,18 @@ it('열람자, 열람 증거, 한국 시각, 열람 화면을 보여 준다', as
   expect(rows[2]).toHaveTextContent('오지훈루미에 앰플 세럼 군집 #122026.12.15 11:05계정')
   expect(rows[3]).toHaveTextContent('한도윤루미에 앰플 세럼 군집 #152026.12.14 00:10시간')
   expect(requests).toEqual(['?page=0&size=11'])
+})
+
+it('마지막 페이지를 넘은 주소를 보정한 뒤 뒤로 가면 이전 화면으로 돌아간다', async () => {
+  mockLogs()
+  const router = renderPage('?viewerName=한도윤')
+  await screen.findByRole('table')
+  await act(() => router.navigate(`${ROUTES.adminAccessLogs}?page=999`))
+  await waitFor(() => expect(router.state.location.search).toBe('?page=1'))
+
+  await act(() => router.navigate(-1))
+
+  expect(decodeURIComponent(router.state.location.search)).toBe('?viewerName=한도윤')
 })
 
 it('열람자와 증거 조건을 함께 적용하면 모두 맞는 기록만 남는다', async () => {
