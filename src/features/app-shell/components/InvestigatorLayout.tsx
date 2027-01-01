@@ -3,6 +3,7 @@ import { LayoutGrid, User } from 'lucide-react'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Sidebar, type SidebarSection } from '@/components/layout/Sidebar'
 import { ROUTES } from '@/constants/routes'
+import { useSidebarLogout } from '@/features/app-shell/hooks/useSidebarLogout'
 
 const INVESTIGATOR_SECTIONS: readonly SidebarSection[] = [
   {
@@ -14,13 +15,21 @@ const INVESTIGATOR_SECTIONS: readonly SidebarSection[] = [
 ]
 
 export function InvestigatorLayout() {
-  // TODO(VIDI-88): 로그아웃 연동 시 onLogout에 연결한다.
+  const { signOut, error } = useSidebarLogout()
   // TODO: 세션 응답에 이름과 소속이 생기면 "한도윤님 / 공정거래위원회"처럼 표시한다.
   return (
-    <AppLayout
-      sidebar={
-        <Sidebar sections={INVESTIGATOR_SECTIONS} userName="조사관님" onLogout={() => undefined} />
-      }
-    />
+    <>
+      {' '}
+      {error && <p role="alert">{error}</p>}
+      <AppLayout
+        sidebar={
+          <Sidebar
+            sections={INVESTIGATOR_SECTIONS}
+            userName="조사관님"
+            onLogout={() => void signOut()}
+          />
+        }
+      />
+    </>
   )
 }
