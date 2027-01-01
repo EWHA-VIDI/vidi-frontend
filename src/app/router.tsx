@@ -14,6 +14,7 @@ import { DevLayoutPage } from '@/pages/DevLayoutPage'
 import { DevUiPage } from '@/pages/DevUiPage'
 import { HomePage } from '@/pages/HomePage'
 import { InvestigatorCandidateDetailPage } from '@/pages/InvestigatorCandidateDetailPage'
+import { InvestigatorCandidateEvidencePage } from '@/pages/InvestigatorCandidateEvidencePage'
 import { InvestigatorCandidateListPage } from '@/pages/InvestigatorCandidateListPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -80,7 +81,7 @@ export const routes: RouteObject[] = [
               },
               {
                 path: ROUTES.investigatorCandidateEvidence,
-                element: <ComingSoonPage title="증거 상세" />,
+                element: <InvestigatorCandidateEvidencePage />,
               },
               {
                 path: ROUTES.investigatorCandidateEvidenceTable,
