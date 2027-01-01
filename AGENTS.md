@@ -47,3 +47,11 @@ VIDI는 유튜브 댓글의 계정·시간·문장 관계를 분석해 조직적
 - `docs/rules/21-naming.md`: 컴포넌트·훅·파일 이름 (김미리)
 - `docs/rules/22-styling.md`: 디자인 토큰, Tailwind, cn (김미리)
 - `docs/rules/23-forms.md`: react-hook-form·zod 폼 (김미리)
+
+## 선택 실행 스킬
+
+사용자가 선택한 작업에만 사용한다. Codex에서는 `$스킬명`, Claude Code에서는 `/스킬명` 뒤에 대상 화면·기능·PR을 적는다. 경로는 저장소 루트 기준이다.
+
+- [`assess-harness`](.agents/skills/assess-harness/SKILL.md) — 병합 PR에서 반복된 문제를 분석해 작업 지침 개선안을 제안한다.
+- [`verify-design`](.agents/skills/verify-design/SKILL.md) — 지정한 화면을 Figma 원본과 비교하고 실측 차이를 보고한다.
+- [`integrate-api`](.agents/skills/integrate-api/SKILL.md) — 지정한 화면의 임시 데이터를 실제 API로 교체하고 응답을 확인한다.
