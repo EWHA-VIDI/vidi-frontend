@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
@@ -129,6 +129,34 @@ it('마지막 페이지보다 큰 page로 들어오면 마지막 페이지로 �
 
   expect(await screen.findByRole('link', { name: '제품 3#3, 진행 중' })).toBeInTheDocument()
   expect(router.state.location.search).toBe('?page=2')
+})
+
+it('page를 보정한 뒤 뒤로 가면 이전 화면으로 돌아간다', async () => {
+  mockCandidates()
+  const router = renderAt(ROUTES.investigatorCandidateDetail.replace(':candidateId', '14'))
+  await act(() => router.navigate(`${ROUTES.investigatorCandidates}?page=999`))
+  await screen.findByRole('link', { name: '제품 3#3, 진행 중' })
+  expect(router.state.location.search).toBe('?page=2')
+
+  await act(() => router.navigate(-1))
+
+  expect(screen.getByText('후보 상세')).toBeInTheDocument()
+})
+
+it('목록이 늘어난 뒤 새 페이지를 열면 이전 전체 페이지 수로 보정하지 않는다', async () => {
+  mockCandidates()
+  const router = renderAt(ROUTES.investigatorCandidates)
+  await screen.findByRole('table')
+
+  const added = CANDIDATES.map((candidate) => ({
+    ...candidate,
+    candidateId: candidate.candidateId + 14,
+  }))
+  mockCandidates([...added, ...CANDIDATES])
+  await act(() => router.navigate(`${ROUTES.investigatorCandidates}?page=3`))
+
+  expect(await screen.findByRole('link', { name: '제품 1#1, 진행 중' })).toBeInTheDocument()
+  expect(router.state.location.search).toBe('?page=3')
 })
 
 it.each([
