@@ -192,6 +192,41 @@ it('오프라인에서 새 페이지를 열면 이전 목록의 전체 페이지
 })
 
 it.each([
+  {
+    name: '재조회에 실패하면',
+    block: () =>
+      server.use(
+        http.get(API_PATH, () =>
+          HttpResponse.json(
+            { code: 'FORBIDDEN', message: '접근 권한이 없습니다.', errors: [], traceId: 't-1' },
+            { status: 403 },
+          ),
+        ),
+      ),
+    title: '조사 후보를 불러오지 못했습니다',
+  },
+  {
+    name: '오프라인이라 재조회가 멈추면',
+    block: () => onlineManager.setOnline(false),
+    title: '조사 후보를 불러오는 중입니다',
+  },
+])('$name 만료된 캐시의 전체 페이지 수로 보정하지 않는다', async ({ block, title }) => {
+  onTestFinished(() => onlineManager.setOnline(true))
+  mockCandidates()
+  const client = createTestQueryClient()
+  const router = renderAt(`${ROUTES.investigatorCandidates}?page=3`, client)
+  await screen.findByRole('link', { name: '제품 3#3, 진행 중' })
+  expect(router.state.location.search).toBe('?page=2')
+
+  await client.invalidateQueries({ refetchType: 'none' })
+  block()
+  await act(() => router.navigate(`${ROUTES.investigatorCandidates}?page=3`))
+
+  expect(await screen.findByText(title)).toBeInTheDocument()
+  expect(router.state.location.search).toBe('?page=3')
+})
+
+it.each([
   ['', '전달받은 후보 없음'],
   ['?tab=IN_PROGRESS', '진행 중인 후보 없음'],
   ['?tab=DONE', '완료한 후보 없음'],

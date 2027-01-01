@@ -12,13 +12,11 @@ export function InvestigatorCandidateListPage() {
     tabs: INVESTIGATION_CANDIDATE_TABS.map((option) => option.value),
     sorts: ['FORWARDED_AT'],
   })
-  const { data, error, isFetching, isPlaceholderData, refetch } = useInvestigationCandidates({
-    tab,
-    page,
-  })
-  // 불러오는 중이거나 오프라인이면 이전 목록이나 캐시에 남은 전체 페이지 수로 보정하지 않는다.
-  const isStale = isFetching || isPlaceholderData
-  useClampPage(page, isStale ? 0 : (data?.totalPages ?? 0), setPage)
+  const { data, error, fetchStatus, isFetching, isPlaceholderData, isSuccess, refetch } =
+    useInvestigationCandidates({ tab, page })
+  // 조회가 성공으로 끝났을 때만 보정한다. 그 전의 전체 페이지 수는 이전 목록이나 캐시에 남은 값일 수 있다.
+  const isSettled = isSuccess && fetchStatus === 'idle'
+  useClampPage(page, isSettled ? data.totalPages : 0, setPage)
 
   return (
     <>
