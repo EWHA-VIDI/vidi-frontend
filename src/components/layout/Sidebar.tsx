@@ -25,10 +25,17 @@ type SidebarProps = {
   sections: readonly SidebarSection[]
   userName: string
   userCaption?: string
+  logoutPending?: boolean
   onLogout: () => void
 }
 
-export function Sidebar({ sections, userName, userCaption, onLogout }: SidebarProps) {
+export function Sidebar({
+  sections,
+  userName,
+  userCaption,
+  onLogout,
+  logoutPending = false,
+}: SidebarProps) {
   return (
     <aside className="sticky top-0 flex h-screen w-sidebar shrink-0 flex-col bg-canvas px-4 py-6">
       <Link
@@ -90,6 +97,8 @@ export function Sidebar({ sections, userName, userCaption, onLogout }: SidebarPr
           aria-label="로그아웃"
           className="rounded-sm p-1.5 text-ink-500 hover:bg-surface hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-primary-600"
           onClick={onLogout}
+          disabled={logoutPending}
+          aria-busy={logoutPending}
         >
           <LogOut aria-hidden className="size-4" />
         </button>
