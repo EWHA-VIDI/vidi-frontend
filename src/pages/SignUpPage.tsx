@@ -28,6 +28,8 @@ export function SignUpPage() {
     register,
     handleSubmit,
     getValues,
+    setError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<Values>({ resolver: zodResolver(signupSchema) })
   const [file, setFile] = useState<File | null>(null)
@@ -55,10 +57,11 @@ export function SignUpPage() {
   async function verify(send: boolean) {
     const email = getValues('email')?.trim()
     if (!signupSchema.shape.email.safeParse(email).success) {
-      setNotice('올바른 이메일을 입력해 주세요.')
+      setError('email', { message: '올바른 이메일을 입력해 주세요.' })
       return
     }
     setBusy(true)
+    clearErrors('email')
     setCodeError('')
     setNotice('')
     try {
@@ -76,7 +79,7 @@ export function SignUpPage() {
         setNotice('이메일 인증이 완료되었습니다.')
       }
     } catch (e) {
-      if (send) setNotice(message(e))
+      if (send) setError('email', { message: message(e) })
       else
         setCodeError(
           getApiError(e)?.code === 'INVALID_VERIFICATION'
@@ -98,7 +101,7 @@ export function SignUpPage() {
       !reapply &&
       (!ticket || ticket.email !== values.email || Date.parse(ticket.expiresAt) <= Date.now())
     ) {
-      setNotice('이메일 인증이 필요합니다.')
+      setError('email', { message: '이메일 인증이 필요합니다.' })
       return
     }
     const data = new FormData()
@@ -114,7 +117,23 @@ export function SignUpPage() {
       await sendApplication(data, reapply)
       setAccepted(true)
     } catch (e) {
-      setNotice(message(e))
+      const fields = getApiError(e)?.errors ?? []
+      let mapped = false
+      for (const { field, reason } of fields) {
+        if (
+          field === 'name' ||
+          field === 'email' ||
+          field === 'organization' ||
+          field === 'password'
+        ) {
+          setError(field, { message: reason })
+          mapped = true
+        } else if (field === 'document') {
+          setFileError(reason)
+          mapped = true
+        }
+      }
+      if (!mapped) setNotice(message(e))
       return
     }
     try {
@@ -153,12 +172,36 @@ export function SignUpPage() {
             {!reapply && (
               <label className="block">
                 이름
-                <input className={inputClass} {...register('name')} maxLength={20} required />
+                <input
+                  className={inputClass}
+                  {...register('name')}
+                  maxLength={20}
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? 'name-error' : undefined}
+                  required
+                />
+                {errors.name && (
+                  <small id="name-error" role="alert" className="block text-danger">
+                    {errors.name.message}
+                  </small>
+                )}
               </label>
             )}
             <label className="block">
               소속 기관
-              <input className={inputClass} {...register('organization')} maxLength={50} required />
+              <input
+                className={inputClass}
+                {...register('organization')}
+                maxLength={50}
+                aria-invalid={!!errors.organization}
+                aria-describedby={errors.organization ? 'organization-error' : undefined}
+                required
+              />
+              {errors.organization && (
+                <small id="organization-error" role="alert" className="block text-danger">
+                  {errors.organization.message}
+                </small>
+              )}
             </label>
             {!reapply && (
               <>
@@ -168,9 +211,13 @@ export function SignUpPage() {
                     <input
                       placeholder="이메일"
                       type="email"
+                      aria-invalid={!!errors.email}
+                      aria-describedby={errors.email ? 'email-error' : undefined}
                       className={inputClass}
                       {...register('email', {
                         onChange: () => {
+                          clearErrors('email')
+                          setCodeError('')
                           setTicket(null)
                           setSentTo('')
                           setDeadline(0)
@@ -184,6 +231,11 @@ export function SignUpPage() {
                     인증 요청
                   </button>
                 </div>
+                {errors.email && (
+                  <p id="email-error" role="alert" className="text-danger">
+                    {errors.email.message}
+                  </p>
+                )}
                 <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
                   <label className="block">
                     인증 코드
@@ -194,7 +246,12 @@ export function SignUpPage() {
                       maxLength={6}
                       placeholder="메일로 받은 6자리 코드"
                       value={code}
-                      onChange={(e) => setCode(e.target.value)}
+                      onChange={(e) => {
+                        setCode(e.target.value)
+                        setCodeError('')
+                      }}
+                      aria-invalid={!!codeError}
+                      aria-describedby={codeError ? 'code-error' : undefined}
                     />
                   </label>
                   {deadline > 0 && (
@@ -212,7 +269,7 @@ export function SignUpPage() {
                   </button>
                 </div>
                 {codeError && (
-                  <p role="alert" className="text-danger">
+                  <p id="code-error" role="alert" className="text-danger">
                     {codeError}
                   </p>
                 )}
@@ -246,7 +303,7 @@ export function SignUpPage() {
                   if (f && (!/\.pdf$/i.test(f.name) || (f.type && f.type !== 'application/pdf'))) {
                     e.target.value = ''
                     setFile(null)
-                    setFileError('PDF 파일만 첨부할 수 있습니다.')
+                    setFileError('PDF 파일만 첨부할 수 있습니다. 다른 입력값은 그대로 유지됩니다.')
                   } else {
                     if (f && f.size > 10 * 1024 * 1024) {
                       e.target.value = ''
@@ -270,13 +327,6 @@ export function SignUpPage() {
                 {fileError}
               </p>
             )}
-            {Object.entries(errors)
-              .filter(([key]) => key !== 'password' && key !== 'confirm')
-              .map(([key, error]) => (
-                <p key={key} className="text-danger" role="alert">
-                  {error.message}
-                </p>
-              ))}
             <button className={actionClass + ' w-full'}>가입 신청</button>
           </fieldset>
           {notice && <p role="status">{notice}</p>}
