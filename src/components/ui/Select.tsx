@@ -6,12 +6,12 @@ import { cn } from '@/lib/cn'
 
 const SIZE_CLASS = {
   md: 'h-11 pr-10 pl-3',
-  sm: 'h-8 w-auto rounded-lg border-line pr-8 pl-3 text-caption font-medium text-ink-700',
+  sm: 'h-[31px] w-auto rounded-lg border-line pr-7.5 pl-3 text-caption font-medium text-ink-700',
 } as const
 
 const ICON_SIZE_CLASS = {
   md: 'right-3 size-4',
-  sm: 'right-2.5 size-3.5',
+  sm: 'right-[11px] size-3.5',
 } as const
 
 export type SelectOption = {
