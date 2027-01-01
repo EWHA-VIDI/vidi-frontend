@@ -14,6 +14,7 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   const role = useAuthStore((state) => state.role)
   const isInitialized = useAuthStore((state) => state.isInitialized)
 
+  const status = useAuthStore((s) => s.status)
   // TODO(VIDI-35): 공통 로딩 컴포넌트가 생기면 null 대신 로딩 표시로 교체
   if (!isInitialized) return null
 
@@ -27,6 +28,7 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
     )
   }
 
+  if (status !== 'ACTIVE') return <Navigate to={ROUTES.accountStatus} replace />
   if (!allowedRoles.includes(role)) {
     return <Navigate to={ROUTES.home} replace />
   }
