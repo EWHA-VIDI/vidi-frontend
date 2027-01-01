@@ -5,6 +5,7 @@ import { ROUTES } from '@/constants/routes'
 import { AdminLayout } from '@/features/app-shell/components/AdminLayout'
 import { InvestigatorLayout } from '@/features/app-shell/components/InvestigatorLayout'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
+import { AccountStatusPage } from '@/pages/AccountStatusPage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { DevLayoutPage } from '@/pages/DevLayoutPage'
 import { DevUiPage } from '@/pages/DevUiPage'
@@ -19,6 +20,7 @@ export const routes: RouteObject[] = [
   {
     errorElement: <RouteErrorPage />,
     children: [
+      { path: ROUTES.accountStatus, element: <AccountStatusPage /> },
       {
         path: ROUTES.home,
         element: <HomePage />,
