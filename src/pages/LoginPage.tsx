@@ -1,20 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
-import { login } from '@/api/authSession'
 import { ROUTES } from '@/constants/routes'
-import {
-  getRoleDestination,
-  useLoginRedirectPath,
-} from '@/features/auth/hooks/useLoginRedirectPath'
+import { useLogin } from '@/features/auth/hooks/useLogin'
 import { type LoginFormValues, loginSchema } from '@/features/auth/schemas/loginSchema'
-import { getAuthError } from '@/lib/authError'
 import { useAuthStore } from '@/stores/authStore'
 
 export function LoginPage() {
-  const navigate = useNavigate()
-  const from = useLoginRedirectPath()
   const ready = useAuthStore((s) => s.isInitialized)
   const {
     register,
@@ -23,22 +16,7 @@ export function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) })
 
-  async function submit({ email, password }: LoginFormValues) {
-    try {
-      const { role, status } = await login({ email, password })
-      await navigate(status === 'ACTIVE' ? getRoleDestination(role, from) : ROUTES.accountStatus, {
-        replace: true,
-      })
-    } catch (error) {
-      const failure = getAuthError(error, '로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.')
-      if (failure.system) return
-      for (const { field, reason } of failure.errors) {
-        if (field === 'email' || field === 'password') setError(field, { message: reason })
-      }
-      setError('root.server', { message: failure.message })
-      if (failure.traceId) setError('root.traceId', { message: failure.traceId })
-    }
-  }
+  const submit = useLogin(setError)
 
   return (
     <main className="grid min-h-screen place-items-center bg-scaffold px-5 py-12">

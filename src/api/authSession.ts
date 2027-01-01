@@ -95,6 +95,8 @@ async function requestSession(path: string, body?: LoginRequest) {
 
 export async function login(body: LoginRequest) {
   if (logoutPromise) await logoutPromise.catch(() => undefined)
+  // 이전 refresh의 Set-Cookie 처리가 끝난 뒤 새 로그인 쿠키를 발급받는다.
+  await refreshPromise
   const session = await requestSession('/api/auth/login', body)
   queryClient.clear()
   useAuthStore.getState().setSession(session.accessToken, session.role, session.status)
