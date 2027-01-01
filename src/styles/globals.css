@@ -61,6 +61,11 @@
   --font-serif: var(--font-sans);
   --font-mono: var(--font-sans);
 
+  /* 모서리: 피그마 버튼·입력 10px, 확인창 14px, 카드 16px */
+  --radius-control: 0.625rem;
+  --radius-modal: 0.875rem;
+  --radius-card: 1rem;
+
   /* 글자 크기: 피그마 텍스트 스타일과 같은 크기·줄 높이 */
   --text-label: 0.8125rem;
   --text-label--line-height: 1.5;
