@@ -6,7 +6,7 @@ import { ROUTES } from '@/constants/routes'
 import type { InvestigationCandidateSummary } from '@/features/investigation/types/investigation'
 import { InvestigatorCandidateListPage } from '@/pages/InvestigatorCandidateListPage'
 import { server } from '@/test/mocks/server'
-import { createQueryWrapper } from '@/test/queryClient'
+import { createQueryWrapper, createTestQueryClient } from '@/test/queryClient'
 
 const API_PATH = '*/api/investigator/candidates'
 
@@ -50,7 +50,7 @@ function mockCandidates(candidates = CANDIDATES) {
   return requests
 }
 
-function renderAt(path: string) {
+function renderAt(path: string, client = createTestQueryClient()) {
   const router = createMemoryRouter(
     [
       { path: ROUTES.investigatorCandidates, element: <InvestigatorCandidateListPage /> },
@@ -58,7 +58,7 @@ function renderAt(path: string) {
     ],
     { initialEntries: [path] },
   )
-  render(<RouterProvider router={router} />, { wrapper: createQueryWrapper() })
+  render(<RouterProvider router={router} />, { wrapper: createQueryWrapper(client) })
   return router
 }
 
@@ -153,6 +153,25 @@ it('목록이 늘어난 뒤 새 페이지를 열면 이전 전체 페이지 수�
     candidateId: candidate.candidateId + 14,
   }))
   mockCandidates([...added, ...CANDIDATES])
+  await act(() => router.navigate(`${ROUTES.investigatorCandidates}?page=3`))
+
+  expect(await screen.findByRole('link', { name: '제품 1#1, 진행 중' })).toBeInTheDocument()
+  expect(router.state.location.search).toBe('?page=3')
+})
+
+it('만료된 캐시에 남은 전체 페이지 수로 보정하지 않는다', async () => {
+  mockCandidates()
+  const client = createTestQueryClient()
+  const router = renderAt(`${ROUTES.investigatorCandidates}?page=3`, client)
+  await screen.findByRole('link', { name: '제품 3#3, 진행 중' })
+  expect(router.state.location.search).toBe('?page=2')
+
+  const added = CANDIDATES.map((candidate) => ({
+    ...candidate,
+    candidateId: candidate.candidateId + 14,
+  }))
+  mockCandidates([...added, ...CANDIDATES])
+  await client.invalidateQueries({ refetchType: 'none' })
   await act(() => router.navigate(`${ROUTES.investigatorCandidates}?page=3`))
 
   expect(await screen.findByRole('link', { name: '제품 1#1, 진행 중' })).toBeInTheDocument()
