@@ -5,10 +5,13 @@ import { ROUTES } from '@/constants/routes'
 import { AdminLayout } from '@/features/app-shell/components/AdminLayout'
 import { InvestigatorLayout } from '@/features/app-shell/components/InvestigatorLayout'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
+import { AccountStatusPage } from '@/pages/AccountStatusPage'
 import { AdminCandidateDetailPage } from '@/pages/AdminCandidateDetailPage'
 import { AdminCandidateListPage } from '@/pages/AdminCandidateListPage'
 import { AdminFeedbackPage } from '@/pages/AdminFeedbackPage'
 import { AdminReviewHistoryPage } from '@/pages/AdminReviewHistoryPage'
+import { ApplicationDetailPage } from '@/pages/ApplicationDetailPage'
+import { ApplicationsPage } from '@/pages/ApplicationsPage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { DevLayoutPage } from '@/pages/DevLayoutPage'
 import { DevUiPage } from '@/pages/DevUiPage'
@@ -24,6 +27,7 @@ export const routes: RouteObject[] = [
   {
     errorElement: <RouteErrorPage />,
     children: [
+      { path: ROUTES.accountStatus, element: <AccountStatusPage /> },
       {
         path: ROUTES.home,
         element: <HomePage />,
@@ -47,7 +51,8 @@ export const routes: RouteObject[] = [
               { path: ROUTES.adminCandidateDetail, element: <AdminCandidateDetailPage /> },
               { path: ROUTES.adminReviews, element: <AdminReviewHistoryPage /> },
               { path: ROUTES.adminFeedback, element: <AdminFeedbackPage /> },
-              { path: ROUTES.adminApplications, element: <ComingSoonPage title="가입 심사" /> },
+              { path: ROUTES.adminApplications, element: <ApplicationsPage /> },
+              { path: ROUTES.adminApplications + '/:id', element: <ApplicationDetailPage /> },
               { path: ROUTES.adminUsers, element: <ComingSoonPage title="사용자 관리" /> },
               { path: ROUTES.adminAccessLogs, element: <ComingSoonPage title="열람 기록" /> },
             ],

@@ -43,6 +43,19 @@ export function Dialog({
       panel?.querySelector<HTMLElement>('[data-initial-focus]') ??
       panel?.querySelector<HTMLElement>('button, a[href]')
     initialFocus?.focus()
+    function keepFocus() {
+      const active = document.activeElement
+      if (
+        panel &&
+        (!panel.contains(active) || (active instanceof HTMLElement && active.matches(':disabled')))
+      ) {
+        ;(panel.querySelector<HTMLElement>('button:not([disabled]), a[href]') ?? panel).focus()
+      }
+    }
+    const observer = new MutationObserver(keepFocus)
+    if (panel)
+      observer.observe(panel, { attributes: true, attributeFilter: ['disabled'], subtree: true })
+    document.addEventListener('focusin', keepFocus)
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -75,6 +88,8 @@ export function Dialog({
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('focusin', keepFocus)
+      observer.disconnect()
       if (previous instanceof HTMLElement) previous.focus()
       if (document.activeElement === document.body) fallbackFocus?.focus()
     }

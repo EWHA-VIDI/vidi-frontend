@@ -29,7 +29,7 @@ it.each([ROUTES.admin, ROUTES.investigator])(
 )
 
 it('관리자로 /admin에 들어오면 탐지 후보로 이동하고 관리자 메뉴만 보인다', async () => {
-  useAuthStore.getState().setSession('token', 'ADMIN')
+  useAuthStore.getState().setSession('token', 'ADMIN', 'ACTIVE')
   const router = renderAt(ROUTES.admin)
 
   expect(await screen.findByRole('heading', { name: '탐지 후보' })).toBeInTheDocument()
@@ -60,7 +60,7 @@ it('조사관으로 /investigator에 들어오면 조사 후보로 이동하고 
       }),
     ),
   )
-  useAuthStore.getState().setSession('token', 'INVESTIGATOR')
+  useAuthStore.getState().setSession('token', 'INVESTIGATOR', 'ACTIVE')
   const router = renderAt(ROUTES.investigator)
 
   expect(await screen.findByRole('heading', { name: '조사 후보' })).toBeInTheDocument()
