@@ -35,7 +35,7 @@ export function FilterTabs<T extends string>({
               type="button"
               aria-pressed={isSelected}
               className={cn(
-                '-mb-px border-b-2 border-transparent py-2.5 text-body text-ink-500 hover:text-ink-900',
+                'border-b-2 border-transparent py-2.5 text-body leading-[19px] text-ink-500 hover:text-ink-900',
                 'focus-visible:outline-2 focus-visible:outline-primary-600',
                 isSelected && 'border-brand font-semibold text-brand hover:text-brand',
               )}
@@ -48,7 +48,7 @@ export function FilterTabs<T extends string>({
           )
         })}
       </div>
-      {trailing ? <div className="ml-auto pb-1.5">{trailing}</div> : null}
+      {trailing ? <div className="ml-auto">{trailing}</div> : null}
     </div>
   )
 }
