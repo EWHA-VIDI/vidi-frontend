@@ -4,7 +4,7 @@ import { logout } from '@/api/authSession'
 import { Button } from '@/components/ui/Button'
 import { getAuthError } from '@/lib/authError'
 
-export function LogoutButton() {
+export function LogoutButton({ variant = 'default' }: { variant?: 'default' | 'block' | 'text' }) {
   const [pending, setPending] = useState(false)
   const [failure, setFailure] = useState<ReturnType<typeof getAuthError>>()
   async function handleLogout() {
@@ -20,13 +20,19 @@ export function LogoutButton() {
     }
   }
   return (
-    <div className="mt-8">
+    <div className={variant === 'default' ? 'mt-8' : 'mt-[18px] text-center'}>
       <Button
         variant="secondary"
         type="button"
         disabled={pending}
         onClick={handleLogout}
-        className="rounded-lg border border-line bg-surface px-5 py-3 font-semibold text-primary-700 hover:bg-primary-100"
+        className={
+          variant === 'block'
+            ? 'w-full'
+            : variant === 'text'
+              ? 'border-0 bg-transparent underline'
+              : undefined
+        }
       >
         {pending ? '로그아웃 중…' : '로그아웃'}
       </Button>

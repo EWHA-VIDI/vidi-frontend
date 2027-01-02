@@ -153,17 +153,24 @@ it('400 메시지가 비어도 필드 오류를 표시하고 문의 번호는 �
 })
 
 it.each([
-  ['PENDING', '승인 대기'],
-  ['REJECTED', '가입 반려'],
-  ['SUSPENDED', '계정 정지'],
+  ['PENDING', '관리자 승인 대기 중'],
+  ['REJECTED', '가입 신청 반려'],
+  ['SUSPENDED', '계정 이용 정지'],
 ])('%s 회원에게 상태 안내와 로그아웃만 표시한다', async (status, title) => {
   server.use(
+    http.get('*/api/me/status', () =>
+      HttpResponse.json({ status, rejectReason: '소속 기관명 확인 불가' }),
+    ),
     http.post('*/api/auth/login', () =>
       HttpResponse.json({ accessToken: 'sample', role: 'ADMIN', status }),
     ),
   )
   const router = submit()
   expect(await screen.findByText(title)).toBeVisible()
+  if (status === 'REJECTED') {
+    expect(await screen.findByText('소속 기관명 확인 불가')).toBeVisible()
+    expect(screen.getByRole('link', { name: '다시 신청하기' })).toHaveAttribute('href', '/signup')
+  }
   await router.navigate('/admin')
   await waitFor(() => expect(router.state.location.pathname).toBe('/account/status'))
   expect(screen.queryByText('관리자 화면')).not.toBeInTheDocument()
