@@ -12,8 +12,8 @@ function submit() {
   useAuthStore.getState().clearSession()
   const router = createMemoryRouter(routes, { initialEntries: ['/login'] })
   render(<RouterProvider router={router} />)
-  fireEvent.change(screen.getByLabelText('이메일'), { target: { value: 'demo@example.org' } })
-  fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'sample' } })
+  fireEvent.change(screen.getByLabelText(/이메일/), { target: { value: 'demo@example.org' } })
+  fireEvent.change(screen.getByLabelText(/비밀번호/), { target: { value: 'sample' } })
   fireEvent.click(screen.getByRole('button', { name: '로그인' }))
   return router
 }

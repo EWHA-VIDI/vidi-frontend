@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { logout } from '@/api/authSession'
+import { Button } from '@/components/ui/Button'
 import { getAuthError } from '@/lib/authError'
 
 export function LogoutButton() {
@@ -20,14 +21,15 @@ export function LogoutButton() {
   }
   return (
     <div className="mt-8">
-      <button
+      <Button
+        variant="secondary"
         type="button"
         disabled={pending}
         onClick={handleLogout}
-        className="rounded-lg border border-line bg-white px-5 py-3 font-semibold text-primary-700 hover:bg-primary-100"
+        className="rounded-lg border border-line bg-surface px-5 py-3 font-semibold text-primary-700 hover:bg-primary-100"
       >
         {pending ? '로그아웃 중…' : '로그아웃'}
-      </button>
+      </Button>
       {failure && (
         <p className="mt-3 text-danger" role="alert">
           {failure.message}
