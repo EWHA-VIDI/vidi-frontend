@@ -22,14 +22,17 @@ export function MyAccountPage() {
   const cache = useQueryClient()
   const navigate = useNavigate()
   async function submit(values: z.infer<typeof passwordSchema>) {
+    const version = useAuthStore.getState().sessionVersion
     try {
       await changePassword(values.currentPassword, values.newPassword)
+      if (useAuthStore.getState().sessionVersion !== version) return
       form.reset()
       cache.clear()
       useAuthStore.getState().clearSession()
       toast.success('비밀번호가 변경되었습니다. 새 비밀번호로 다시 로그인해 주세요.')
       await navigate(ROUTES.login, { replace: true })
     } catch (e) {
+      if (useAuthStore.getState().sessionVersion !== version) return
       const fields = getApiError(e)?.errors ?? []
       const passwordFields = fields.filter(
         (field) => field.field === 'currentPassword' || field.field === 'newPassword',
@@ -40,7 +43,13 @@ export function MyAccountPage() {
         return
       }
       form.setError('root', {
-        message: e instanceof Error ? e.message : '비밀번호를 변경하지 못했습니다.',
+        message: [
+          getApiError(e)?.message ??
+            (e instanceof Error ? e.message : '비밀번호를 변경하지 못했습니다.'),
+          getApiError(e)?.traceId ? `문의 번호 ${getApiError(e)?.traceId}` : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
       })
     }
   }
@@ -78,6 +87,9 @@ export function MyAccountPage() {
           ) : (
             <p role="alert">
               {getApiError(account.error)?.message ?? '정보를 불러오지 못했습니다.'}{' '}
+              {getApiError(account.error)?.traceId && (
+                <small className="block">문의 번호 {getApiError(account.error)?.traceId}</small>
+              )}
               <Button variant="secondary" onClick={() => void account.refetch()}>
                 다시 시도
               </Button>
