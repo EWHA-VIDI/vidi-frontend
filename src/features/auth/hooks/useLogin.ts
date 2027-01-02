@@ -22,10 +22,12 @@ export function useLogin(setError: UseFormSetError<LoginFormValues>) {
     } catch (error) {
       const failure = getAuthError(error, '로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.')
       if (failure.system) return
+      const generalReasons: string[] = []
       for (const { field, reason } of failure.errors) {
         if (field === 'email' || field === 'password') setError(field, { message: reason })
+        else if (reason.trim()) generalReasons.push(reason)
       }
-      setError('root.server', { message: failure.message })
+      setError('root.server', { message: [failure.message, ...generalReasons].join(' ') })
       if (failure.traceId) setError('root.traceId', { message: failure.traceId })
     }
   }
