@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
-import { LogOut } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 
+import { LogoutIcon } from '@/components/layout/LogoutIcon'
 import { ROUTES } from '@/constants/routes'
 import { cn } from '@/lib/cn'
 
@@ -37,10 +37,10 @@ export function Sidebar({
   logoutPending = false,
 }: SidebarProps) {
   return (
-    <aside className="sticky top-0 flex h-screen w-sidebar shrink-0 flex-col bg-canvas px-4 py-6">
+    <aside className="sticky top-0 flex h-screen w-sidebar shrink-0 flex-col bg-canvas px-4 pt-7 pb-6">
       <Link
         to={ROUTES.home}
-        className="px-3 text-heading font-bold text-brand focus-visible:outline-2 focus-visible:outline-primary-600"
+        className="px-2 text-heading leading-6 font-bold tracking-[0.04em] text-brand focus-visible:outline-2 focus-visible:outline-primary-600"
       >
         VIDI
       </Link>
@@ -57,7 +57,7 @@ export function Sidebar({
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'flex h-10 items-center gap-2.5 rounded-[10px] px-3 text-body font-medium text-ink-700 transition-colors',
+                    'flex h-[39px] items-center gap-2.5 rounded-[10px] px-3 text-body font-medium text-ink-700 transition-colors',
                     'hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary-600',
                     isActive && 'bg-brand font-semibold text-on-primary hover:bg-brand',
                   )
@@ -87,20 +87,22 @@ export function Sidebar({
           </div>
         ))}
       </nav>
-      <div className="flex items-center gap-2 px-3">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-body font-semibold text-ink-900">{userName}</p>
-          {userCaption ? <p className="truncate text-caption text-ink-500">{userCaption}</p> : null}
+      <div className="flex items-center gap-2 px-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className="truncate text-body leading-[19px] font-semibold text-ink-900">{userName}</p>
+          {userCaption ? (
+            <p className="truncate text-body leading-[19px] text-ink-500">{userCaption}</p>
+          ) : null}
         </div>
         <button
           type="button"
           aria-label="로그아웃"
-          className="rounded-sm p-1.5 text-ink-500 hover:bg-surface hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-primary-600"
+          className="-m-1.5 rounded-sm p-1.5 text-ink-500 hover:bg-surface hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-primary-600"
           onClick={onLogout}
           disabled={logoutPending}
           aria-busy={logoutPending}
         >
-          <LogOut aria-hidden className="size-4" />
+          <LogoutIcon className="size-4" />
         </button>
       </div>
     </aside>
