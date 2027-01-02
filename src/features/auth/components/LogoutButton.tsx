@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { logout } from '@/api/authSession'
+import { Button } from '@/components/ui/Button'
 import { getAuthError } from '@/lib/authError'
 
 export function LogoutButton({ variant = 'default' }: { variant?: 'default' | 'block' | 'text' }) {
@@ -20,18 +21,21 @@ export function LogoutButton({ variant = 'default' }: { variant?: 'default' | 'b
   }
   return (
     <div className={variant === 'default' ? 'mt-8' : 'mt-[18px] text-center'}>
-      <button
+      <Button
+        variant="secondary"
         type="button"
         disabled={pending}
         onClick={handleLogout}
         className={
-          variant === 'text'
-            ? 'text-sm text-zinc-600 underline'
-            : `rounded-xl border border-line bg-white px-5 py-3 font-semibold text-brand hover:bg-primary-100 ${variant === 'block' ? 'w-full' : ''}`
+          variant === 'block'
+            ? 'w-full'
+            : variant === 'text'
+              ? 'border-0 bg-transparent underline'
+              : undefined
         }
       >
         {pending ? '로그아웃 중…' : '로그아웃'}
-      </button>
+      </Button>
       {failure && (
         <p className="mt-3 text-danger" role="alert">
           {failure.message}
