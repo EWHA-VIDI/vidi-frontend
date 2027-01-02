@@ -35,6 +35,7 @@ export function UserManagementPage() {
       setParams({ role, status, page: String(lastPage) }, { replace: true })
   }, [users.isSuccess, page, lastPage, role, status, setParams])
   const selectedUser = users.data?.content.find((user) => user.memberId === selected?.memberId)
+  if (selected && users.isSuccess && !selectedUser) setSelected(null)
   const mutation = useMutation({
     networkMode: 'always',
     mutationFn: changeStatus,
