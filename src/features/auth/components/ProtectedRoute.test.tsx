@@ -40,19 +40,19 @@ it('세션 복구가 끝나기 전에는 로그인 화면으로 보내지 않고
   expect(screen.queryByText(/"from"/)).not.toBeInTheDocument()
   expect(screen.queryByText('관리자 화면')).not.toBeInTheDocument()
 
-  act(() => useAuthStore.getState().setSession('restored-token', 'ADMIN'))
+  act(() => useAuthStore.getState().setSession('restored-token', 'ADMIN', 'ACTIVE'))
 
   expect(await screen.findByText('관리자 화면')).toBeInTheDocument()
 })
 
 it('허용된 역할은 보호된 화면을 볼 수 있다', () => {
-  useAuthStore.getState().setSession('test-token', 'ADMIN')
+  useAuthStore.getState().setSession('test-token', 'ADMIN', 'ACTIVE')
   renderRoute()
   expect(screen.getByText('관리자 화면')).toBeInTheDocument()
 })
 
 it('다른 역할은 홈으로 이동한다', async () => {
-  useAuthStore.getState().setSession('test-token', 'INVESTIGATOR')
+  useAuthStore.getState().setSession('test-token', 'INVESTIGATOR', 'ACTIVE')
   renderRoute()
   expect(await screen.findByText('홈')).toBeInTheDocument()
 })
