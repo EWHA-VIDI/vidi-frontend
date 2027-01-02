@@ -1,18 +1,29 @@
-import { type ReactNode, useEffect, useId, useRef } from 'react'
+import { type ReactNode, type RefObject, useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
 type DialogProps = {
   open: boolean
   title: string
   description?: string
-  error?: ReactNode
-  /** 아래쪽 버튼 영역. 버튼은 같은 너비로 나란히 놓인다 */
+  /** 확정 요청이 실패한 이유. 버튼 바로 위에 보여 준다 */
+  error?: string
+  /** 아래쪽 버튼 영역. 열리면 data-initial-focus를 단 버튼, 없으면 첫 버튼에 포커스가 간다 */
   actions: ReactNode
   onClose: () => void
+  /** 열기 전 요소가 비활성화되거나 사라져 포커스를 돌려줄 수 없을 때 대신 포커스할 요소 */
+  fallbackFocusRef?: RefObject<HTMLElement | null>
 }
 
 /** 되돌릴 수 없는 처리 전에 한 번 더 묻는 확인창. Esc와 배경 클릭으로 닫힌다. */
-export function Dialog({ open, title, description, error, actions, onClose }: DialogProps) {
+export function Dialog({
+  open,
+  title,
+  description,
+  error,
+  actions,
+  onClose,
+  fallbackFocusRef,
+}: DialogProps) {
   const titleId = useId()
   const descriptionId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
@@ -22,23 +33,25 @@ export function Dialog({ open, title, description, error, actions, onClose }: Di
     onCloseRef.current = onClose
   }, [onClose])
 
-  // 부모가 매번 새 onClose를 넘겨도 포커스가 첫 버튼으로 다시 튀지 않도록 open만 의존한다.
+  // 부모가 매번 새 onClose를 넘겨도 포커스가 첫 버튼으로 다시 튀지 않도록 onClose는 의존하지 않는다.
   useEffect(() => {
     if (!open) return
     const previous = document.activeElement
     const panel = panelRef.current
+    const fallbackFocus = fallbackFocusRef?.current
+    const initialFocus =
+      panel?.querySelector<HTMLElement>('[data-initial-focus]') ??
+      panel?.querySelector<HTMLElement>('button, a[href]')
+    initialFocus?.focus()
     function keepFocus() {
-      if (!panel) return
       const active = document.activeElement
       if (
-        !panel.contains(active) ||
-        (active instanceof HTMLElement && active.matches(':disabled'))
+        panel &&
+        (!panel.contains(active) || (active instanceof HTMLElement && active.matches(':disabled')))
       ) {
-        const first = panel.querySelector<HTMLElement>('button:not([disabled]), a[href]')
-        ;(first ?? panel).focus()
+        ;(panel.querySelector<HTMLElement>('button:not([disabled]), a[href]') ?? panel).focus()
       }
     }
-    keepFocus()
     const observer = new MutationObserver(keepFocus)
     if (panel)
       observer.observe(panel, { attributes: true, attributeFilter: ['disabled'], subtree: true })
@@ -61,7 +74,9 @@ export function Dialog({ open, title, description, error, actions, onClose }: Di
         panelRef.current.focus()
         return
       }
-      const isInside = focusable.includes(document.activeElement as HTMLElement)
+      const isInside =
+        document.activeElement !== panelRef.current &&
+        panelRef.current.contains(document.activeElement)
       if (event.shiftKey && (document.activeElement === first || !isInside)) {
         event.preventDefault()
         last.focus()
@@ -73,18 +88,20 @@ export function Dialog({ open, title, description, error, actions, onClose }: Di
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
-      observer.disconnect()
       document.removeEventListener('focusin', keepFocus)
-      if (previous instanceof HTMLElement && previous.isConnected) {
-        if (!previous.matches(':disabled')) previous.focus()
-        else
-          previous
-            .closest('main')
-            ?.querySelector<HTMLElement>('a[href], button:not([disabled])')
-            ?.focus()
-      }
+      observer.disconnect()
+      if (previous instanceof HTMLElement) previous.focus()
+      if (document.activeElement === document.body) fallbackFocus?.focus()
     }
-  }, [open])
+  }, [open, fallbackFocusRef])
+
+  // 포커스된 버튼이 비활성화되면 브라우저가 포커스를 body로 보내므로 확인창으로 되돌린다.
+  useEffect(() => {
+    const panel = panelRef.current
+    if (!open || !panel) return
+    const active = document.activeElement
+    if (!panel.contains(active) || active?.matches(':disabled')) panel.focus()
+  })
 
   if (!open) return null
 
@@ -93,30 +110,27 @@ export function Dialog({ open, title, description, error, actions, onClose }: Di
       <div aria-hidden className="absolute inset-0" onClick={onClose} />
       <div
         ref={panelRef}
-        tabIndex={-1}
         role="alertdialog"
+        tabIndex={-1}
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
-        className="relative flex max-h-[calc(100dvh-3rem)] w-110 max-w-full flex-col gap-3 rounded-modal bg-surface px-7 pt-7 pb-6"
+        className="relative flex w-110 flex-col gap-3 rounded-modal bg-surface px-7 pt-7 pb-6 outline-none"
       >
-        <h2 id={titleId} className="shrink-0 text-section font-bold text-ink-900">
+        <h2 id={titleId} className="text-section leading-[27px] font-bold text-ink-900">
           {title}
         </h2>
         {description ? (
-          <p
-            id={descriptionId}
-            className="min-h-0 overflow-y-auto break-words whitespace-pre-wrap text-caption leading-relaxed text-ink-500"
-          >
+          <p id={descriptionId} className="text-caption leading-[21px] text-ink-500">
             {description}
           </p>
         ) : null}
-        {error && (
-          <div role="alert" className="text-caption text-danger">
+        {error ? (
+          <p role="alert" className="text-caption text-danger">
             {error}
-          </div>
-        )}
-        <div className="flex shrink-0 gap-2 pt-2 *:flex-1">{actions}</div>
+          </p>
+        ) : null}
+        <div className="flex items-start gap-2 pt-2 *:flex-1">{actions}</div>
       </div>
     </div>,
     document.body,

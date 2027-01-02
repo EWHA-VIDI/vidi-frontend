@@ -9,6 +9,7 @@ import {
 } from '@/api/generated/model'
 import { queryClient } from '@/api/queryClient'
 import { toApiRequestError } from '@/api/requestError'
+import { ApiRequestError } from '@/lib/apiError'
 import { useAuthStore } from '@/stores/authStore'
 
 export const AUTH_PATH_PREFIX = '/api/auth/'
@@ -93,8 +94,19 @@ async function requestSession(path: string, body?: LoginRequest) {
   return sessionSchema.parse(data)
 }
 
-export async function login(body: LoginRequest) {
-  if (logoutPromise) await logoutPromise.catch(() => undefined)
+let loginPromise: Promise<AuthSessionResponse> | null = null
+
+export function login(body: LoginRequest) {
+  const preceding = logoutPromise ?? loginPromise
+  const pending = requestLogin(body, preceding).finally(() => {
+    if (loginPromise === pending) loginPromise = null
+  })
+  loginPromise = pending
+  return pending
+}
+
+async function requestLogin(body: LoginRequest, preceding: Promise<unknown> | null) {
+  await preceding?.catch(() => undefined)
   // 이전 refresh의 Set-Cookie 처리가 끝난 뒤 새 로그인 쿠키를 발급받는다.
   await refreshPromise
   const session = await requestSession('/api/auth/login', body)
@@ -113,14 +125,22 @@ export function logout() {
 }
 
 async function requestLogout() {
+  const signingIn = loginPromise
+  await signingIn?.catch(() => undefined)
   const { accessToken, sessionVersion } = useAuthStore.getState()
   const target = accessToken && sessionSubject(accessToken)
   await refreshPromise
   if (
     useAuthStore.getState().sessionVersion !== sessionVersion &&
     useAuthStore.getState().accessToken
-  )
-    return
+  ) {
+    const message =
+      '다른 로그인으로 세션이 바뀌었습니다. 현재 계정에서 로그아웃을 다시 눌러 주세요.'
+    throw new ApiRequestError(message, {
+      status: 409,
+      data: { code: 'CONFLICT', message, errors: [], traceId: null },
+    })
+  }
   await authClient.post('/api/auth/logout', undefined, {
     headers: target ? { 'X-VIDI-Login': target } : undefined,
   })
