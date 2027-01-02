@@ -4,6 +4,7 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import { Sidebar, type SidebarSection } from '@/components/layout/Sidebar'
 import { ROUTES } from '@/constants/routes'
 import { usePendingApplications } from '@/features/app-shell/hooks/usePendingApplications'
+import { useSidebarLogout } from '@/features/app-shell/hooks/useSidebarLogout'
 
 function getAdminSections(hasPendingApplications: boolean): readonly SidebarSection[] {
   return [
@@ -28,17 +29,22 @@ function getAdminSections(hasPendingApplications: boolean): readonly SidebarSect
 export function AdminLayout() {
   const { hasPending } = usePendingApplications()
 
-  // TODO(VIDI-88): 로그아웃 연동 시 onLogout에 연결한다.
+  const { signOut, error, pending } = useSidebarLogout()
   // TODO: 세션 응답에 이름이 생기면 "서지안 관리자님"처럼 이름을 함께 표시한다.
   return (
-    <AppLayout
-      sidebar={
-        <Sidebar
-          sections={getAdminSections(hasPending)}
-          userName="관리자님"
-          onLogout={() => undefined}
-        />
-      }
-    />
+    <>
+      {' '}
+      {error && <p role="alert">{error}</p>}
+      <AppLayout
+        sidebar={
+          <Sidebar
+            sections={getAdminSections(hasPending)}
+            userName="관리자님"
+            onLogout={() => void signOut()}
+            logoutPending={pending}
+          />
+        }
+      />
+    </>
   )
 }

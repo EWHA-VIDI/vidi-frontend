@@ -1,0 +1,124 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "VIDI authentication contract", "version": "0.1" },
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "operationId": "login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "세션 발급",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthSessionResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "인증 요청 오류",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "401": {
+            "description": "인증 요청 오류",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "429": {
+            "description": "로그인 시도 횟수 초과",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "operationId": "refresh",
+        "responses": {
+          "200": {
+            "description": "세션 갱신",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthSessionResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "인증 요청 오류",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          },
+          "403": {
+            "description": "인증 요청 오류",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "responses": {
+          "204": { "description": "세션 폐기" },
+          "403": {
+            "description": "인증 요청 오류",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "maxLength": 100 },
+          "password": { "type": "string", "maxLength": 72 }
+        }
+      },
+      "AuthSessionResponse": {
+        "type": "object",
+        "required": ["accessToken", "role", "status"],
+        "properties": {
+          "accessToken": { "type": "string" },
+          "role": { "type": "string", "enum": ["ADMIN", "INVESTIGATOR"] },
+          "status": { "type": "string", "enum": ["ACTIVE", "PENDING", "REJECTED", "SUSPENDED"] }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["code", "message", "errors", "traceId"],
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["field", "reason"],
+              "properties": { "field": { "type": "string" }, "reason": { "type": "string" } }
+            }
+          },
+          "traceId": { "type": "string", "nullable": true }
+        }
+      }
+    }
+  }
+}

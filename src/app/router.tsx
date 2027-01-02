@@ -5,6 +5,7 @@ import { ROUTES } from '@/constants/routes'
 import { AdminLayout } from '@/features/app-shell/components/AdminLayout'
 import { InvestigatorLayout } from '@/features/app-shell/components/InvestigatorLayout'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
+import { AccountStatusPage } from '@/pages/AccountStatusPage'
 import { AdminCandidateDetailPage } from '@/pages/AdminCandidateDetailPage'
 import { AdminCandidateListPage } from '@/pages/AdminCandidateListPage'
 import { AdminFeedbackPage } from '@/pages/AdminFeedbackPage'
@@ -16,6 +17,7 @@ import { HomePage } from '@/pages/HomePage'
 import { InvestigatorCandidateDetailPage } from '@/pages/InvestigatorCandidateDetailPage'
 import { InvestigatorCandidateListPage } from '@/pages/InvestigatorCandidateListPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { MyAccountPage } from '@/pages/MyAccountPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RouteErrorPage } from '@/pages/RouteErrorPage'
 import { SignUpPage } from '@/pages/SignUpPage'
@@ -24,6 +26,7 @@ export const routes: RouteObject[] = [
   {
     errorElement: <RouteErrorPage />,
     children: [
+      { path: ROUTES.accountStatus, element: <AccountStatusPage /> },
       {
         path: ROUTES.home,
         element: <HomePage />,
@@ -68,7 +71,7 @@ export const routes: RouteObject[] = [
                 path: ROUTES.investigatorCandidates,
                 element: <InvestigatorCandidateListPage />,
               },
-              { path: ROUTES.investigatorAccount, element: <ComingSoonPage title="내 계정" /> },
+              { path: ROUTES.investigatorAccount, element: <MyAccountPage /> },
             ],
           },
           {
