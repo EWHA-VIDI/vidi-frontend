@@ -1,9 +1,11 @@
+import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { restoreSession } from '@/api/authSession'
+import { queryClient } from '@/api/queryClient'
 import { routes } from '@/app/router'
 import { useAuthStore } from '@/stores/authStore'
 import { server } from '@/test/mocks/server'
@@ -11,14 +13,35 @@ import { server } from '@/test/mocks/server'
 function submit() {
   useAuthStore.getState().clearSession()
   const router = createMemoryRouter(routes, { initialEntries: ['/login'] })
-  render(<RouterProvider router={router} />)
-  fireEvent.change(screen.getByLabelText('이메일'), { target: { value: 'demo@example.org' } })
-  fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'sample' } })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  fireEvent.change(screen.getByLabelText(/이메일/), { target: { value: 'demo@example.org' } })
+  fireEvent.change(screen.getByLabelText(/비밀번호/), { target: { value: 'sample' } })
   fireEvent.click(screen.getByRole('button', { name: '로그인' }))
   return router
 }
 
-afterEach(() => useAuthStore.getState().clearSession())
+beforeEach(() => {
+  server.use(
+    http.get('*/api/investigator/candidates', () =>
+      HttpResponse.json({
+        content: [],
+        page: 0,
+        size: 11,
+        totalElements: 0,
+        totalPages: 0,
+        hasNext: false,
+      }),
+    ),
+  )
+})
+afterEach(() => {
+  useAuthStore.getState().clearSession()
+  queryClient.clear()
+})
 
 it('로그인 실패 메시지를 표시하고 갱신하지 않는다', async () => {
   const refresh = vi.fn()
