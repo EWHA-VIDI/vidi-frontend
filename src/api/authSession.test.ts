@@ -167,3 +167,28 @@ it('진행 중인 refresh 응답 뒤에 로그인 요청을 보내 쿠키 교체
   expect(order).toEqual(['refresh', 'login'])
   expect(useAuthStore.getState().accessToken).toBe('new')
 })
+
+it('로그인 중 로그아웃하면 로그인 응답 뒤에 서버 세션을 종료한다', async () => {
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const order: string[] = []
+  server.use(
+    http.post('*/api/auth/login', async () => {
+      await gate
+      order.push('login')
+      return HttpResponse.json({ accessToken: 'new', role: 'ADMIN', status: 'ACTIVE' })
+    }),
+    http.post('*/api/auth/logout', () => {
+      order.push('logout')
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  const signingIn = login({ email: 'demo@example.org', password: 'sample' })
+  const signingOut = logout()
+  release()
+  await Promise.all([signingIn, signingOut])
+  expect(order).toEqual(['login', 'logout'])
+  expect(useAuthStore.getState().accessToken).toBeNull()
+})
