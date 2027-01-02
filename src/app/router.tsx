@@ -14,6 +14,8 @@ import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { DevLayoutPage } from '@/pages/DevLayoutPage'
 import { DevUiPage } from '@/pages/DevUiPage'
 import { HomePage } from '@/pages/HomePage'
+import { InvestigatorCandidateDetailPage } from '@/pages/InvestigatorCandidateDetailPage'
+import { InvestigatorCandidateListPage } from '@/pages/InvestigatorCandidateListPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { MyAccountPage } from '@/pages/MyAccountPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -67,9 +69,26 @@ export const routes: RouteObject[] = [
               },
               {
                 path: ROUTES.investigatorCandidates,
-                element: <ComingSoonPage title="조사 후보" />,
+                element: <InvestigatorCandidateListPage />,
               },
               { path: ROUTES.investigatorAccount, element: <MyAccountPage /> },
+            ],
+          },
+          {
+            element: <InvestigatorLayout spacing="detail" />,
+            children: [
+              {
+                path: ROUTES.investigatorCandidateDetail,
+                element: <InvestigatorCandidateDetailPage />,
+              },
+              {
+                path: ROUTES.investigatorCandidateEvidence,
+                element: <ComingSoonPage title="증거 상세" />,
+              },
+              {
+                path: ROUTES.investigatorCandidateEvidenceTable,
+                element: <ComingSoonPage title="표 보기" />,
+              },
             ],
           },
         ],
