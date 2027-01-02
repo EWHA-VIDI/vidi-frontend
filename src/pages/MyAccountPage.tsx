@@ -48,12 +48,12 @@ export function MyAccountPage() {
     <>
       <PageHeader title="내 계정" />
       <div className="grid max-w-[912px] items-start gap-8 lg:grid-cols-2">
-        <section className="rounded-2xl border border-line bg-white p-7">
-          <h2 className="mb-5 text-[17px] font-semibold">소속 정보</h2>
+        <section className="rounded-2xl border border-line bg-surface p-7">
+          <h2 className="mb-5 text-section font-semibold">소속 정보</h2>
           {account.isPending ? (
             <p role="status">정보를 불러오는 중입니다.</p>
           ) : account.data && !account.isError ? (
-            <dl className="space-y-5 font-medium [&_dt]:text-zinc-700 [&_dd]:text-ink-900">
+            <dl className="space-y-5 font-medium [&_dt]:text-ink-700 [&_dd]:text-ink-900">
               <div>
                 <dt>이름</dt>
                 <dd>{account.data.name}</dd>
@@ -78,14 +78,17 @@ export function MyAccountPage() {
           ) : (
             <p role="alert">
               {getApiError(account.error)?.message ?? '정보를 불러오지 못했습니다.'}{' '}
-              <button onClick={() => void account.refetch()}>다시 시도</button>
+              <Button variant="secondary" onClick={() => void account.refetch()}>
+                다시 시도
+              </Button>
             </p>
           )}
         </section>
-        <section className="rounded-2xl border border-line bg-white p-7">
-          <h2 className="mb-5 text-[17px] font-semibold">비밀번호 변경</h2>
+        <section className="rounded-2xl border border-line bg-surface p-7">
+          <h2 className="mb-5 text-section font-semibold">비밀번호 변경</h2>
           <Form form={form} onSubmit={submit} className="space-y-4">
             <FormInput
+              required
               className="h-[47px] rounded-[10px]"
               name="currentPassword"
               type="password"
@@ -94,6 +97,7 @@ export function MyAccountPage() {
               autoComplete="current-password"
             />
             <FormInput
+              required
               className="h-[47px] rounded-[10px]"
               name="newPassword"
               type="password"
@@ -102,6 +106,7 @@ export function MyAccountPage() {
               autoComplete="new-password"
             />
             <FormInput
+              required
               className="h-[47px] rounded-[10px]"
               name="confirm"
               type="password"
