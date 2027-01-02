@@ -68,6 +68,15 @@ export function UserManagementPage() {
           />
         }
       />
+      {!selected && mutation.error && (
+        <p role="alert">
+          {getApiError(mutation.error)?.message ??
+            '계정 상태를 변경하지 못했습니다. 목록을 확인한 뒤 다시 시도해 주세요.'}
+          {getApiError(mutation.error)?.traceId && (
+            <small className="block">문의 번호 {getApiError(mutation.error)?.traceId}</small>
+          )}
+        </p>
+      )}
       {users.fetchStatus === 'paused' && (
         <p role="status">
           연결을 기다리고 있습니다. 최신 목록을 확인한 뒤 계정 상태를 변경해 주세요.
@@ -84,7 +93,7 @@ export function UserManagementPage() {
         <>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead className="h-[52px] border-b border-line bg-white text-ink-500">
+              <thead className="h-[52px] border-b border-line bg-surface text-ink-500">
                 <tr>
                   {['이름 / 소속 기관', '이메일', '최근 접속', '계정 상태', ''].map((s) => (
                     <th key={s} className="p-4 font-normal">
@@ -114,7 +123,7 @@ export function UserManagementPage() {
                         <Button
                           variant="secondary"
                           size="sm"
-                          className={u.status === 'ACTIVE' ? 'text-red-600' : 'text-brand'}
+                          className={u.status === 'ACTIVE' ? 'text-danger' : 'text-brand'}
                           disabled={waiting || mutation.isPending}
                           onClick={() => {
                             mutation.reset()
@@ -148,7 +157,10 @@ export function UserManagementPage() {
           disabled={waiting}
           pending={mutation.isPending}
           error={mutation.error}
-          onCancel={() => setSelected(null)}
+          onCancel={() => {
+            setSelected(null)
+            mutation.reset()
+          }}
           onConfirm={() => mutation.mutate(selected)}
         />
       )}
