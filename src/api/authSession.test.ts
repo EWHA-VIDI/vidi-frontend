@@ -149,8 +149,13 @@ it('진행 중인 refresh 응답 뒤에 로그인 요청을 보내 쿠키 교체
   const waiting = new Promise<void>((resolve) => {
     release = resolve
   })
+  let entered!: () => void
+  const refreshStarted = new Promise<void>((resolve) => {
+    entered = resolve
+  })
   server.use(
     http.post('*/api/auth/refresh', async () => {
+      entered()
       await waiting
       order.push('refresh')
       return HttpResponse.json({ accessToken: 'old', role: 'ADMIN', status: 'ACTIVE' })
@@ -161,7 +166,10 @@ it('진행 중인 refresh 응답 뒤에 로그인 요청을 보내 쿠키 교체
     }),
   )
   const refreshing = refreshAccessToken()
+  await refreshStarted
   const signingIn = login({ email: 'demo@example.org', password: 'sample' })
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  expect(order).toEqual([])
   release()
   await Promise.all([refreshing, signingIn])
   expect(order).toEqual(['refresh', 'login'])
